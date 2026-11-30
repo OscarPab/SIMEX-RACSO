@@ -6,6 +6,7 @@
 
 Validación cinemática con datos reales del CMS Open Data y simulación Monte Carlo con masa invariante controlada en un clúster MPI de Raspberry Pi 3B+.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24680631.svg)](https://doi.org/10.5281/zenodo.24680631)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7a1f1f.svg)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![MPICH](https://img.shields.io/badge/MPI-MPICH%204.3.2-EE4C2C)](https://www.mpich.org/)

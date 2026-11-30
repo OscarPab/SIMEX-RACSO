@@ -4,7 +4,7 @@
 ; ============================================================
 
 #define MiApp "SIMEX-RACSO"
-#define MiVersion "1.0.0.0"
+#define MiVersion "2.0.0.0"
 #define MiAutor "Oscar Pablo Morales Zuñiga"
 #define MiEmail "oscaripingui@gmail.com"
 #define MiExe "SIMEX-RACSO.exe"
@@ -21,9 +21,9 @@ AppName={#MiApp}
 AppVersion={#MiVersion}
 AppVerName={#MiApp} {#MiVersion}
 AppPublisher={#MiAutor}
-AppPublisherURL=https://github.com/oscaripingui
+AppPublisherURL=https://github.com/OscarPab/SIMEX-RACSO
 AppSupportURL=mailto:{#MiEmail}
-AppUpdatesURL=https://github.com/oscaripingui
+AppUpdatesURL=https://github.com/OscarPab/SIMEX-RACSO/releases
 DefaultDirName={autopf}\{#MiApp}
 DefaultGroupName={#MiApp}
 DisableProgramGroupPage=yes
@@ -65,6 +65,10 @@ Source: "{#CarpetaProyecto}otros\*"; DestDir: "{app}\otros"; Flags: ignoreversio
 
 ; El CSV principal en la raíz (por si el usuario lo quiere ahí a mano).
 Source: "{#CarpetaProyecto}datos_cern.csv"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+
+; Kernels C++17 + MPI externos y Makefile
+Source: "{#CarpetaProyecto}src\cpp\*"; DestDir: "{app}\src\cpp"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#CarpetaProyecto}Makefile"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 ; LICENSE y README visibles en la carpeta de instalación.
 Source: "{#CarpetaProyecto}LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -147,8 +151,8 @@ begin
   begin
     if MsgBox(
       'No detecté WSL en este equipo.' + #13#10 + #13#10 +
-      'SIMEX-RACSO necesita WSL2 con Ubuntu y OpenMPI instalados ' +
-      'para compilar y ejecutar los kernels C++.' + #13#10 + #13#10 +
+      'SIMEX-RACSO necesita WSL2 con Ubuntu y MPICH instalados ' +
+      'para compilar y ejecutar los kernels C++17.' + #13#10 + #13#10 +
       'Revisa el README.md para los pasos de instalación.' + #13#10 + #13#10 +
       '¿Deseas continuar con la instalación de todos modos?',
       mbConfirmation, MB_YESNO) = IDNO then

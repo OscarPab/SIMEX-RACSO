@@ -38,6 +38,16 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/sections/*.aux
+paper_ejp/*.aux
+paper_ejp/*.log
+paper_ejp/*.bbl
+paper_ejp/*.blg
+paper_ejp/*.out
+paper_ejp/*.toc
+paper_ejp/*.fls
+paper_ejp/*.fdb_latexmk
+paper_ejp/*.synctex.gz
+paper_ejp/sections/*.aux
 
 # Datos pesados del CMS (14 MB) — se suben a Releases, no al repo
 datos_cern.csv

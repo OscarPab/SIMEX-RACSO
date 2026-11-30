@@ -1,0 +1,17 @@
+\section{Educational Impact and Hardware Portability}
+\label{sec:education}
+
+\subsection{Guided Undergraduate Laboratory Sequence}
+
+SIMEX-RACSO is designed for direct integration into upper-division undergraduate courses in modern physics, particle physics, or computational physics as a structured three-part laboratory module:
+\begin{enumerate}
+  \item \textbf{Relativistic kinematics with real collider data:} Students run \texttt{colision\_core} on \textit{MuRun2010B}, measure the systematic discrepancy between Eqs.~\eqref{eq:exact_mass} and~\eqref{eq:ultra_mass} at low invariant masses ($J/\psi$, $\psi(2S)$), and perform nonlinear $\chi^2$ fits to extract resonance masses and widths against PDG benchmarks~\cite{pdg_review}.
+  \item \textbf{Diagnosing parallel performance bottlenecks:} By contrasting \texttt{mc\_core} (compute-bound) against \texttt{colision\_core} and \texttt{anim\_core} (I/O-limited), students empirically test Amdahl's~\cite{amdahl1967} and Gustafson's~\cite{gustafson1988} laws and appreciate why data pre-partitioning or parallel I/O (\texttt{MPI\_File\_read\_at}) is indispensable at scale.
+  \item \textbf{3D momentum-space geometry and Monte Carlo lineshapes:} Using the 3D event viewer and the Voigtian generator \texttt{sim\_core}, students explore transverse momentum balance, opening angles of decaying resonances, and the interplay between natural decay width ($\Gamma_Z$) and detector resolution ($\sigma_{\mathrm{det}}$).
+\end{enumerate}
+
+\subsection{Portability to Low-Cost Clusters and Methodological Considerations}
+
+Inspired by compact educational ARM cluster projects such as \textit{Iridis-pi}~\cite{cox2013iridispi} and the \textit{Glasgow Raspberry Pi Cloud}~\cite{tso2013glasgow}, SIMEX-RACSO's C++17/MPI kernels contain no x86-specific intrinsics and compile unmodified on both multicore Linux/WSL2 workstations~\cite{wsl2024docs} and networked Raspberry Pi nodes~\cite{rpi5_brief} communicating over Ethernet and SSH~\cite{ylonen2006ssh} under MPICH Hydra (\texttt{mpirun -hosts ... -ppn 1}).
+
+An important methodological lesson arises for experimental benchmarking: extrapolating runtimes across heterogeneous architectures via a constant scalar factor (e.g., clock frequency and IPC ratios between x86 and ARM) fails to capture Ethernet/SSH network latency, memory bus contention, and thermal throttling on embedded boards. Accordingly, this paper reports exclusively direct wall-clock measurements on real hardware, reserving energy-efficiency ($\text{events}/\text{J}$) and network-latency profiling on a physical distributed ARM cluster for a dedicated follow-up study.

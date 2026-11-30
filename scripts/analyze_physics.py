@@ -1,27 +1,13 @@
 #!/usr/bin/env python3
 """
 Análisis físico-estadístico y generación de figuras vectoriales (PDF + PNG)
-para el artículo científico SIMEX-RACSO (EJP / RMF-E).
+para el artículo científico SIMEX-RACSO (RMF-E en español / EJP en inglés).
 
-Genera:
-  - paper/figures/fig_cms_spectrum_residuals.pdf/.png
-      Espectro completo m(mu+ mu-) en CMS Open Data + comparación exacta (m_mu)
-      vs aproximación ultrarrelativista (m_mu = 0) y residuales por región de masa.
-  - paper/figures/fig_resonance_fits.pdf/.png
-      Ajustes estadísticos (Voigt/Gauss + fondo) de J/psi, Upsilon(1S) y bosón Z
-      con comparación contra PDG 2024 y chi^2/ndof.
-  - paper/figures/fig_mc_voigt_vs_cms.pdf/.png
-      Comparación del generador cinemático Monte Carlo (perfil Voigtiano) vs datos CMS
-      en la ventana del bosón Z.
-  - paper/figures/fig_mpi_scaling.pdf/.png
-      Strong scaling (Amdahl), Weak scaling (Gustafson) con barras de error (±1 sigma)
-      y desglose temporal I/O vs comunicación MPI vs cómputo.
-  - paper/figures/fig_3d_event.pdf/.png
-      Reconstrucción 3D físicamente correcta (protones entrantes por +-z, muones
-      salientes desde el vértice en espacio de momentos [GeV/c]).
-  - results/physics_summary.json
-      Métricas exactas listas para insertar en las tablas del manuscrito LaTeX.
+Uso:
+  python scripts/analyze_physics.py --lang es --figdir paper/figures
+  python scripts/analyze_physics.py --lang en --figdir paper_ejp/figures
 """
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -49,6 +35,67 @@ mpl.rcParams.update({
     "grid.alpha": 0.3,
     "grid.linestyle": "--",
 })
+
+TEXTS = {
+    "es": {
+        "spec_exact": r"Recalculado exacto ($m_\mu = 0.1057$ GeV)",
+        "spec_cms": "CMS Open Data (columna $M$)",
+        "spec_ylabel": "Eventos por bin",
+        "spec_title": r"Espectro de masa invariante dimuónica (CMS Open Data, $N=100{,}000$)",
+        "res_ultra": r"Aprox. ultrarrelativista ($m_\mu = 0$)",
+        "res_exact": r"Exacta ($m_\mu = 0.1057$ GeV)",
+        "mass_xlabel": r"Masa invariante $m_{\mu\mu}$ [GeV/$c^2$]",
+        "res_ylabel": r"$\langle |m_{\mathrm{calc}} - M_{\mathrm{CMS}}| \rangle$ [GeV]",
+        "fit_z_label": r"Bosón $Z$",
+        "fit_fit": "Ajuste",
+        "fit_bg": "Fondo",
+        "fit_ylabel": "Eventos / bin",
+        "mc_title": r"Comparación de perfil del bosón $Z$: CMS Open Data vs. Toy MC (Voigt)",
+        "mc_ylabel": r"Densidad de probabilidad [GeV$^{-1}$]",
+        "sc_ideal": "Ideal ($S=p$)",
+        "sc_xlabel": "Procesos MPI ($p$)",
+        "sc_a_title": "(a) Strong Scaling (Amdahl)",
+        "sc_b_ylabel": "Eficiencia paralela débil [%]",
+        "sc_b_title": "(b) Weak Scaling (Gustafson)",
+        "sc_c_comp": "Cómputo",
+        "sc_c_comm": "Comunicación MPI",
+        "sc_c_io": "I/O (rank 0)",
+        "sc_c_ylabel": "Tiempo medio [ms]",
+        "sc_c_title": "(c) Desglose temporal (colision_core)",
+        "ev_beam": r"Haz de protones ($p+p$, eje $z$)",
+        "ev_vtx": "Vértice",
+        "ev_title": "Reconstrucción 3D en espacio de momentos (Evento CMS #{idx})",
+    },
+    "en": {
+        "spec_exact": r"Exact recalculation ($m_\mu = 0.1057$ GeV)",
+        "spec_cms": "CMS Open Data (column $M$)",
+        "spec_ylabel": "Events per bin",
+        "spec_title": r"Dimuon invariant mass spectrum (CMS Open Data, $N=100{,}000$)",
+        "res_ultra": r"Ultrarelativistic approx. ($m_\mu = 0$)",
+        "res_exact": r"Exact ($m_\mu = 0.1057$ GeV)",
+        "mass_xlabel": r"Invariant mass $m_{\mu\mu}$ [GeV/$c^2$]",
+        "res_ylabel": r"$\langle |m_{\mathrm{calc}} - M_{\mathrm{CMS}}| \rangle$ [GeV]",
+        "fit_z_label": r"$Z$ boson",
+        "fit_fit": "Fit",
+        "fit_bg": "Background",
+        "fit_ylabel": "Events / bin",
+        "mc_title": r"$Z$-boson lineshape: CMS Open Data vs. Toy MC (Voigt)",
+        "mc_ylabel": r"Probability density [GeV$^{-1}$]",
+        "sc_ideal": "Ideal ($S=p$)",
+        "sc_xlabel": "MPI processes ($p$)",
+        "sc_a_title": "(a) Strong Scaling (Amdahl)",
+        "sc_b_ylabel": "Weak parallel efficiency [%]",
+        "sc_b_title": "(b) Weak Scaling (Gustafson)",
+        "sc_c_comp": "Compute",
+        "sc_c_comm": "MPI Comm.",
+        "sc_c_io": "I/O (rank 0)",
+        "sc_c_ylabel": "Mean time [ms]",
+        "sc_c_title": "(c) Time breakdown (colision_core)",
+        "ev_beam": r"Proton beam ($p+p$, $z$-axis)",
+        "ev_vtx": "Vertex",
+        "ev_title": "3D momentum-space reconstruction (CMS Event #{idx})",
+    },
+}
 
 
 def voigt_profile(x, amp, center, sigma, gamma):
@@ -97,7 +144,7 @@ def save_fig(fig, outdir: Path, stem: str):
     plt.close(fig)
 
 
-def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
+def plot_spectrum_and_residuals(cms: dict, figdir: Path, t: dict) -> dict:
     m_cms = cms["m_cms"]
     m_ex = cms["m_exact"]
     m_ul = cms["m_ultra"]
@@ -110,7 +157,7 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
     ks_ex = ks_2samp(m_ex_v, m_cms_v)
     ks_ul = ks_2samp(m_ul_v, m_cms_v)
 
-    bins = np.logspace(np.log10(0.3), np.log10(120.0), 260)
+    bins = np.logspace(np.log10(1.8), np.log10(120.0), 220)
     h_cms, edges = np.histogram(m_cms_v, bins=bins)
     h_ex, _ = np.histogram(m_ex_v, bins=bins)
     centers = np.sqrt(edges[:-1] * edges[1:])
@@ -120,13 +167,13 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
         gridspec_kw={"height_ratios": [2.2, 1.0], "hspace": 0.08}
     )
 
-    ax1.step(centers, h_ex, where="mid", color="#b71c1c", lw=1.3, label=r"Recalculado exacto ($m_\mu = 0.1057$ GeV)")
-    ax1.step(centers, h_cms, where="mid", color="#111111", ls=":", lw=1.2, label="CMS Open Data (columna $M$)")
+    ax1.step(centers, h_ex, where="mid", color="#b71c1c", lw=1.3, label=t["spec_exact"])
+    ax1.step(centers, h_cms, where="mid", color="#111111", ls=":", lw=1.2, label=t["spec_cms"])
     ax1.set_xscale("log")
     ax1.set_yscale("log")
     ax1.set_ylim(1, max(h_cms) * 4.5)
-    ax1.set_ylabel("Eventos por bin")
-    ax1.set_title("Espectro de masa invariante dimuónica (CMS Open Data, $N=100{,}000$)")
+    ax1.set_ylabel(t["spec_ylabel"])
+    ax1.set_title(t["spec_title"])
 
     annotations = [
         (3.10, r"$J/\psi$", 1.7),
@@ -144,8 +191,7 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
         )
     ax1.legend(loc="lower left", frameon=True)
 
-    # Panel inferior: error sistematico medio |Delta m| por bin de masa
-    res_bins = np.logspace(np.log10(0.3), np.log10(120.0), 40)
+    res_bins = np.logspace(np.log10(2.0), np.log10(120.0), 34)
     rb_c = np.sqrt(res_bins[:-1] * res_bins[1:])
     mean_ex_b, mean_ul_b = [], []
     for lo, hi in zip(res_bins[:-1], res_bins[1:]):
@@ -157,11 +203,11 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
             mean_ex_b.append(np.nan)
             mean_ul_b.append(np.nan)
 
-    ax2.plot(rb_c, mean_ul_b, "o-", ms=3.5, lw=1.2, color="#1565c0", label=r"Aprox. ultrarrelativista ($m_\mu = 0$)")
-    ax2.plot(rb_c, mean_ex_b, "s-", ms=3.5, lw=1.2, color="#b71c1c", label=r"Exacta ($m_\mu = 0.1057$ GeV)")
+    ax2.plot(rb_c, mean_ul_b, "o-", ms=3.5, lw=1.2, color="#1565c0", label=t["res_ultra"])
+    ax2.plot(rb_c, mean_ex_b, "s-", ms=3.5, lw=1.2, color="#b71c1c", label=t["res_exact"])
     ax2.set_yscale("log")
-    ax2.set_xlabel(r"Masa invariante $m_{\mu\mu}$ [GeV/$c^2$]")
-    ax2.set_ylabel(r"$\langle |m_{\mathrm{calc}} - M_{\mathrm{CMS}}| \rangle$ [GeV]")
+    ax2.set_xlabel(t["mass_xlabel"])
+    ax2.set_ylabel(t["res_ylabel"])
     ax2.legend(loc="lower left", frameon=True)
 
     save_fig(fig, figdir, "fig_cms_spectrum_residuals")
@@ -181,12 +227,12 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
     }
 
 
-def fit_resonances(cms: dict, figdir: Path) -> dict:
+def fit_resonances(cms: dict, figdir: Path, t: dict) -> dict:
     m = cms["m_exact"]
     specs = [
         ("J/psi", r"$J/\psi$", 2.85, 3.35, 3.0969, 0.04, 50, "gauss"),
         ("Upsilon", r"$\Upsilon(1S)$", 9.0, 9.85, 9.4603, 0.12, 42, "gauss"),
-        ("Z", r"Bosón $Z$", 80.0, 102.0, 91.1876, 1.6, 44, "voigt"),
+        ("Z", t["fit_z_label"], 80.0, 102.0, 91.1876, 1.6, 44, "voigt"),
     ]
 
     fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.6))
@@ -223,7 +269,7 @@ def fit_resonances(cms: dict, figdir: Path) -> dict:
             ybg = popt[4] * np.exp(-popt[5] * (xfine - popt[1]))
             m_fit, m_err = float(popt[1]), float(perr[1])
             sig_fit, sig_err = float(popt[2]), float(perr[2])
-            gamma_fit = float(2.0 * popt[3])  # FWHM Lorentziano = 2*gamma
+            gamma_fit = float(2.0 * popt[3])
             ndof = len(x) - len(popt)
 
         chi2 = float(np.sum(((y - yfit) / yerr) ** 2))
@@ -231,15 +277,15 @@ def fit_resonances(cms: dict, figdir: Path) -> dict:
         rel_diff_pct = 100.0 * (m_fit - m_pdg) / m_pdg
 
         ax.errorbar(x, y, yerr=yerr, fmt="o", ms=3, color="#222222", lw=0.9, label="CMS Open Data")
-        ax.plot(xfine, yfine, color="#b71c1c", lw=1.8, label=f"Ajuste ({'Voigt' if model=='voigt' else 'Gauss'} + fondo)")
-        ax.plot(xfine, ybg, "--", color="#666666", lw=1.1, label="Fondo")
+        ax.plot(xfine, yfine, color="#b71c1c", lw=1.8, label=f"{t['fit_fit']} ({'Voigt' if model=='voigt' else 'Gauss'} + bg)")
+        ax.plot(xfine, ybg, "--", color="#666666", lw=1.1, label=t["fit_bg"])
         ax.axvline(m_pdg, color="#1565c0", ls=":", lw=1.2, label=f"PDG: {m_pdg:.4f} GeV")
 
         prec = 4 if key == "J/psi" else (3 if key == "Upsilon" else 2)
         ax.set_title(f"{label} ($m = {m_fit:.{prec}f} \\pm {m_err:.{prec}f}$ GeV)")
         ax.set_xlabel(r"$m_{\mu\mu}$ [GeV/$c^2$]")
         if key == "J/psi":
-            ax.set_ylabel("Eventos / bin")
+            ax.set_ylabel(t["fit_ylabel"])
         ax.legend(fontsize=7.3, loc="upper right")
         ax.text(
             0.03, 0.94, f"$\\chi^2/\\mathrm{{ndof}} = {chi2_ndof:.2f}$\n$\\sigma = {sig_fit:.3f}$ GeV",
@@ -266,7 +312,7 @@ def fit_resonances(cms: dict, figdir: Path) -> dict:
     return results
 
 
-def plot_mc_vs_cms(cms: dict, sim_csv: Path, figdir: Path):
+def plot_mc_vs_cms(cms: dict, sim_csv: Path, figdir: Path, t: dict):
     if not sim_csv.exists():
         return None
     sim = np.loadtxt(sim_csv, delimiter=",", skiprows=1)
@@ -279,9 +325,9 @@ def plot_mc_vs_cms(cms: dict, sim_csv: Path, figdir: Path):
     ax.hist(m_cms_z, bins=bins, density=True, histtype="step", lw=1.7, color="#111111", label=f"CMS Open Data ($N={len(m_cms_z):,}$)")
     ax.hist(m_sim_z, bins=bins, density=True, alpha=0.35, color="#b71c1c", edgecolor="#b71c1c", lw=1.1, label=f"SIMEX-RACSO Toy MC Voigt ($N={len(m_sim_z):,}$)")
     ax.axvline(91.1876, color="#1565c0", ls="--", lw=1.2, label=r"$m_Z^{\mathrm{PDG}} = 91.1876$ GeV")
-    ax.set_xlabel(r"Masa invariante $m_{\mu\mu}$ [GeV/$c^2$]")
-    ax.set_ylabel("Densidad de probabilidad [GeV$^{-1}$]")
-    ax.set_title(r"Comparación de perfil del bosón $Z$: CMS Open Data vs. Toy MC (Voigt)")
+    ax.set_xlabel(t["mass_xlabel"])
+    ax.set_ylabel(t["mc_ylabel"])
+    ax.set_title(t["mc_title"])
     ax.legend(frameon=True)
     save_fig(fig, figdir, "fig_mc_voigt_vs_cms")
     return {"n_cms_z": int(len(m_cms_z)), "n_sim_z": int(len(m_sim_z))}
@@ -292,7 +338,7 @@ def read_summary(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def plot_scaling(bench_dir: Path, figdir: Path) -> dict:
+def plot_scaling(bench_dir: Path, figdir: Path, t: dict) -> dict:
     mc_s = read_summary(bench_dir / "mc_strong_summary.csv")
     sim_s = read_summary(bench_dir / "sim_strong_summary.csv")
     col_s = read_summary(bench_dir / "colision_strong_summary.csv")
@@ -317,20 +363,18 @@ def plot_scaling(bench_dir: Path, figdir: Path) -> dict:
 
     fig, axes = plt.subplots(1, 3, figsize=(12.0, 3.8))
 
-    # Panel A: Strong scaling
     ax = axes[0]
-    ax.plot(p_vals, p_vals, "k--", lw=1.0, alpha=0.6, label="Ideal ($S=p$)")
+    ax.plot(p_vals, p_vals, "k--", lw=1.0, alpha=0.6, label=t["sc_ideal"])
     ax.errorbar(p_vals, sp_mc, yerr=er_mc, fmt="o-", color="#b71c1c", capsize=3, label=f"mc_core ($f={f_mc[0]:.2f}$)")
     ax.errorbar(p_vals, sp_sim, yerr=er_sim, fmt="s-", color="#1565c0", capsize=3, label=f"sim_core ($f={f_sim[0]:.2f}$)")
     ax.errorbar(p_vals, sp_col, yerr=er_col, fmt="^-", color="#2e7d32", capsize=3, label=f"colision_core par ($f={f_col[0]:.2f}$)")
     ax.errorbar(p_vals, sp_col_e2e, yerr=er_col_e2e, fmt="d:", color="#e65100", capsize=3, label=f"colision_core E2E ($f={f_e2e[0]:.2f}$)")
     ax.set_xticks(p_vals)
-    ax.set_xlabel("Procesos MPI ($p$)")
+    ax.set_xlabel(t["sc_xlabel"])
     ax.set_ylabel("Speedup $S(p)$")
-    ax.set_title("(a) Strong Scaling (Amdahl)")
+    ax.set_title(t["sc_a_title"])
     ax.legend(fontsize=7.3, loc="upper left")
 
-    # Panel B: Weak scaling efficiency E_weak(p) = T(1) / T(p)
     ax = axes[1]
     t1_mc_w = float(mc_w[0]["t_mean_s"])
     eff_mc_w = [100.0 * t1_mc_w / float(r["t_mean_s"]) for r in mc_w]
@@ -340,26 +384,25 @@ def plot_scaling(bench_dir: Path, figdir: Path) -> dict:
     ax.plot(p_vals, eff_mc_w, "o-", color="#b71c1c", label="mc_core (weak)")
     ax.plot(p_vals, eff_sim_w, "s-", color="#1565c0", label="sim_core (weak)")
     ax.set_xticks(p_vals)
-    ax.set_ylim(0, 115)
-    ax.set_xlabel("Procesos MPI ($p$)")
-    ax.set_ylabel("Eficiencia paralela débil [%]")
-    ax.set_title("(b) Weak Scaling (Gustafson)")
+    ax.set_ylim(0, 145)
+    ax.set_xlabel(t["sc_xlabel"])
+    ax.set_ylabel(t["sc_b_ylabel"])
+    ax.set_title(t["sc_b_title"])
     ax.legend(fontsize=8)
 
-    # Panel C: Desglose de tiempo (I/O vs Comm vs Compute) en colision_core
     ax = axes[2]
     t_io = np.array([float(r["t_io_mean_s"]) * 1000.0 for r in col_e])
     t_comm = np.array([float(r["t_comm_mean_s"]) * 1000.0 for r in col_e])
     t_comp = np.array([float(r["t_comp_mean_s"]) * 1000.0 for r in col_e])
     x = np.arange(len(p_vals))
-    ax.bar(x, t_comp, width=0.55, color="#2e7d32", label="Cómputo")
-    ax.bar(x, t_comm, width=0.55, bottom=t_comp, color="#1565c0", label="Comunicación MPI")
-    ax.bar(x, t_io, width=0.55, bottom=t_comp + t_comm, color="#e65100", label="I/O (rank 0)")
+    ax.bar(x, t_comp, width=0.55, color="#2e7d32", label=t["sc_c_comp"])
+    ax.bar(x, t_comm, width=0.55, bottom=t_comp, color="#1565c0", label=t["sc_c_comm"])
+    ax.bar(x, t_io, width=0.55, bottom=t_comp + t_comm, color="#e65100", label=t["sc_c_io"])
     ax.set_xticks(x)
     ax.set_xticklabels([str(int(p)) for p in p_vals])
-    ax.set_xlabel("Procesos MPI ($p$)")
-    ax.set_ylabel("Tiempo medio [ms]")
-    ax.set_title("(c) Desglose temporal (colision_core)")
+    ax.set_xlabel(t["sc_xlabel"])
+    ax.set_ylabel(t["sc_c_ylabel"])
+    ax.set_title(t["sc_c_title"])
     ax.legend(fontsize=7.8)
 
     fig.tight_layout()
@@ -379,8 +422,7 @@ def plot_scaling(bench_dir: Path, figdir: Path) -> dict:
     }
 
 
-def plot_3d_z_event(cms: dict, figdir: Path):
-    # Selecciona un evento real limpio cerca del pico del boson Z
+def plot_3d_z_event(cms: dict, figdir: Path, t: dict):
     mask = (np.abs(cms["m_exact"] - 91.19) < 0.5) & (cms["pt1"] > 30) & (cms["pt2"] > 30)
     idx = int(np.where(mask)[0][0]) if np.any(mask) else 0
 
@@ -395,12 +437,11 @@ def plot_3d_z_event(cms: dict, figdir: Path):
     fig = plt.figure(figsize=(6.2, 5.2))
     ax = fig.add_subplot(111, projection="3d")
 
-    # Protones entrantes a lo largo del eje del haz (+-z)
-    ax.plot([0, 0], [0, 0], [-lim, 0], color="#455a64", ls="--", lw=1.6, label=r"Haz de protones ($p+p$, eje $z$)")
+    ax.plot([0, 0], [0, 0], [-lim, 0], color="#455a64", ls="--", lw=1.6, label=t["ev_beam"])
     ax.plot([0, 0], [0, 0], [lim, 0], color="#455a64", ls="--", lw=1.6)
-    ax.scatter([0], [0], [0], color="#ffca28", s=160, edgecolors="#8d6e00", linewidths=1.5, label=f"Vértice $Z \\to \\mu^+\\mu^-$ ($m={m_val:.2f}$ GeV)")
+    ax.scatter([0], [0], [0], color="#ffca28", s=160, edgecolors="#8d6e00", linewidths=1.5,
+               label=f"{t['ev_vtx']} $Z \\to \\mu^+\\mu^-$ ($m={m_val:.2f}$ GeV)")
 
-    # Vectores de momento salientes desde el vertice
     ax.quiver(0, 0, 0, p1[0], p1[1], p1[2], color="#c62828", lw=2.2, arrow_length_ratio=0.12,
               label=rf"$\mu_1$ ($p_T={pt1:.1f}$ GeV, $\eta={eta1:.2f}$)")
     ax.quiver(0, 0, 0, p2[0], p2[1], p2[2], color="#1565c0", lw=2.2, arrow_length_ratio=0.12,
@@ -412,35 +453,41 @@ def plot_3d_z_event(cms: dict, figdir: Path):
     ax.set_xlabel(r"$p_x$ [GeV/$c$]")
     ax.set_ylabel(r"$p_y$ [GeV/$c$]")
     ax.set_zlabel(r"$p_z$ [GeV/$c$]")
-    ax.set_title(f"Reconstrucción 3D en espacio de momentos (Evento CMS #{idx})")
+    ax.set_title(t["ev_title"].format(idx=idx))
     ax.legend(loc="upper left", fontsize=7.8)
     save_fig(fig, figdir, "fig_3d_event")
     return {"event_idx": idx, "m_gev": float(m_val), "pt1": float(pt1), "pt2": float(pt2)}
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Análisis físico y figuras para SIMEX-RACSO.")
+    parser.add_argument("--lang", choices=["es", "en"], default="es", help="Idioma de las figuras")
+    parser.add_argument("--figdir", default="paper/figures", help="Directorio de salida de figuras")
+    args = parser.parse_args()
+
     cms_path = Path("datos_cern.csv")
     bench_dir = Path("results/benchmarks")
-    figdir = Path("paper/figures")
+    figdir = Path(args.figdir)
     res_out = Path("results/physics_summary.json")
 
     if not cms_path.exists():
         raise FileNotFoundError("Falta datos_cern.csv. Ejecuta primero scripts/download_cms_data.py")
 
+    t = TEXTS[args.lang]
     cms = load_cms_data(cms_path)
     summary = {}
-    summary["kinematic_validation"] = plot_spectrum_and_residuals(cms, figdir)
-    summary["resonance_fits"] = fit_resonances(cms, figdir)
-    summary["mc_comparison"] = plot_mc_vs_cms(cms, Path("simulacion_eventos.csv"), figdir)
+    summary["kinematic_validation"] = plot_spectrum_and_residuals(cms, figdir, t)
+    summary["resonance_fits"] = fit_resonances(cms, figdir, t)
+    summary["mc_comparison"] = plot_mc_vs_cms(cms, Path("simulacion_eventos.csv"), figdir, t)
     if (bench_dir / "mc_strong_summary.csv").exists():
-        summary["mpi_scaling"] = plot_scaling(bench_dir, figdir)
-    summary["event_3d"] = plot_3d_z_event(cms, figdir)
+        summary["mpi_scaling"] = plot_scaling(bench_dir, figdir, t)
+    summary["event_3d"] = plot_3d_z_event(cms, figdir, t)
 
     res_out.parent.mkdir(parents=True, exist_ok=True)
     with open(res_out, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
 
-    print(f"[OK] Análisis completado. Resumen en {res_out} y figuras en {figdir}/")
+    print(f"[OK] Análisis ({args.lang}) completado. Figuras en {figdir}/")
     return 0
 
 

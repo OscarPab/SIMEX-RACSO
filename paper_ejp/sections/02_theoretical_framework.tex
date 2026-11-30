@@ -1,0 +1,56 @@
+\section{Theoretical and Kinematic Framework}
+\label{sec:theory}
+
+\subsection{Dimuon Invariant Mass: Exact Formula vs.\ Ultrarelativistic Limit}
+
+Within special relativity~\cite{einstein1905} and Minkowski spacetime~\cite{minkowski1908,landau1975}, a particle of rest mass $m_0$, energy $E$, and three-momentum $\vec{p}=(p_x,p_y,p_z)$ obeys the dispersion relation (in natural units $c=1$):
+\begin{equation}
+  E^2 = |\vec{p}|^2 + m_0^2.
+  \label{eq:dispersion}
+\end{equation}
+In cylindrical collider detectors such as CMS~\cite{cms_detector_2008,ellis1996qcd}, each reconstructed muon~\cite{cms_muon_2010} is described by its transverse momentum $p_T$, pseudorapidity $\eta = -\ln[\tan(\theta/2)]$, and azimuthal angle $\phi$:
+\begin{equation}
+  p_x = p_T \cos\phi, \qquad p_y = p_T \sin\phi, \qquad p_z = p_T \sinh\eta, \qquad |\vec{p}| = p_T \cosh\eta.
+  \label{eq:coord_cms}
+\end{equation}
+For a muon pair with four-momenta $p_1^\mu = (E_1,\vec{p}_1)$ and $p_2^\mu = (E_2,\vec{p}_2)$, the \textbf{exact invariant mass} of the dimuon system is
+\begin{equation}
+  m_{\mathrm{exact}}^2 = (E_1 + E_2)^2 - |\vec{p}_1 + \vec{p}_2|^2, \qquad E_i = \sqrt{p_{T,i}^2 \cosh^2\eta_i + m_\mu^2},
+  \label{eq:exact_mass}
+\end{equation}
+where $m_\mu = 0.1056583755\text{ GeV}/c^2$ is the muon rest mass~\cite{pdg_review}.
+
+In introductory analyses, the \textbf{ultrarelativistic approximation} ($E_i \gg m_\mu \Rightarrow E_i \approx |\vec{p}_i|$) is frequently used to simplify Eq.~\eqref{eq:exact_mass} into
+\begin{equation}
+  m_{\mathrm{ultra}}^2 = 2\,p_{T1}\,p_{T2}\left[\cosh(\Delta\eta) - \cos(\Delta\phi)\right],
+  \label{eq:ultra_mass}
+\end{equation}
+with $\Delta\eta = \eta_1 - \eta_2$ and $\Delta\phi = \phi_1 - \phi_2$. While Eq.~\eqref{eq:ultra_mass} is accurate near the $Z$-boson pole ($m_Z \gg 2m_\mu$), omitting $m_\mu$ introduces a systematic negative bias $\Delta m = m_{\mathrm{ultra}} - M_{\mathrm{CMS}} < 0$ that becomes pronounced at low invariant masses ($m_{\mu\mu} \lesssim 3\text{ GeV}$). Section~\ref{sec:results} quantifies this bias across all $100{,}000$ CMS events.
+
+\subsection{Resonance Lineshapes and Kinematic Toy Monte Carlo}
+
+Resonances reconstructed in the $\mu^+\mu^-$ channel exhibit widths governed by two distinct physical regimes~\cite{pdg_review,ellis1996qcd}:
+\begin{itemize}
+  \item For narrow quarkonium states such as $J/\psi$ ($m = 3.0969\text{ GeV}$, $\Gamma \approx 93\text{ keV}$) and $\Upsilon(1S)$ ($m = 9.4603\text{ GeV}$, $\Gamma \approx 54\text{ keV}$), the intrinsic natural width is negligible compared to the detector momentum resolution ($\sigma_{\mathrm{det}} \sim 0.03\text{--}0.15\text{ GeV}$), so the observed peak is well described by a Gaussian plus a smooth background.
+  \item For the $Z$ boson ($m_Z = 91.1876\text{ GeV}$), the natural decay width $\Gamma_Z = 2.4952\text{ GeV}$ is comparable to the experimental resolution; hence the lineshape follows a \textbf{Voigt profile} (the convolution of a Breit--Wigner Lorentzian with a Gaussian detector response)~\cite{pdg_review}.
+\end{itemize}
+
+The generator kernel (\texttt{sim\_core}) implements a kinematic toy Monte Carlo using 64-bit Mersenne Twister generators~\cite{matsumoto1998mt}. It samples a target event mass $m_{\mathrm{ev}}$ (Gaussian or Voigtian) and uniform kinematics $(p_{T1},p_{T2},\eta_1,\eta_2,\phi_1)$, then enforces the mass constraint by inverting Eq.~\eqref{eq:ultra_mass}:
+\begin{equation}
+  \cos(\Delta\phi) = \cosh(\Delta\eta) - \frac{m_{\mathrm{ev}}^2}{2\,p_{T1}\,p_{T2}}.
+  \label{eq:cos_dphi}
+\end{equation}
+Trials with $|\cos(\Delta\phi)| > 1$ are unphysical and rejected; accepted trials assign $\phi_2 = \phi_1 \pm \arccos(\cos\Delta\phi)$ with equal probability and compute the exact invariant mass via Eq.~\eqref{eq:exact_mass}. As a purely compute-bound stochastic baseline to verify $O(N^{-1/2})$ Monte Carlo convergence~\cite{metropolis1949}, \texttt{mc\_core} evaluates $I = \int_0^\pi \sin(x)\,dx = 2$ in parallel.
+
+\subsection{Parallel Scaling Laws}
+
+To characterise performance with $p$ MPI processes, we evaluate two complementary scaling regimes:
+\begin{enumerate}
+  \item \textbf{Strong scaling (fixed total workload $N$):} Speedup $S(p) = T(1)/T(p)$ and parallel efficiency $E(p) = S(p)/p$ are fitted to Amdahl's law~\cite{amdahl1967}:
+  \begin{equation}
+    S_{\mathrm{Amdahl}}(p) = \frac{1}{(1 - f) + f/p},
+    \label{eq:amdahl}
+  \end{equation}
+  where $f \in [0,1]$ is the parallelisable fraction and $s = 1 - f$ is the serial fraction.
+  \item \textbf{Weak scaling (fixed workload per process $N_0$):} The total problem size scales as $N(p) = p\,N_0$, yielding the weak parallel efficiency $E_{\mathrm{weak}}(p) = T(1,N_0)/T(p,pN_0)$ in the framework of Gustafson's law~\cite{gustafson1988}.
+\end{enumerate}

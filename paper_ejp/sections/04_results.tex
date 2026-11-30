@@ -1,0 +1,152 @@
+\section{Results and Validation}
+\label{sec:results}
+
+\subsection{Kinematic Validation: Exact Formula vs.\ Ultrarelativistic Approximation}
+
+Figure~\ref{fig:spectrum} shows the dimuon invariant mass spectrum over $m_{\mu\mu} \in [2.0, 120]\text{ GeV}/c^2$ reconstructed by \texttt{colision\_core} from all $100{,}000$ events of \textit{MuRun2010B}~\cite{mccauley_dimuon} (zero events discarded via \texttt{MPI\_Scatterv}). The $J/\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$, and $Z$-boson resonances are clearly resolved.
+
+The lower panel of Figure~\ref{fig:spectrum} and Table~\ref{tab:kinematics} quantify the effect of retaining the muon rest mass ($m_\mu = 0.105658\text{ GeV}/c^2$) compared to the massless ultrarelativistic limit ($m_\mu = 0$). Exact four-momentum reconstruction removes the systematic negative bias ($\langle \Delta m \rangle = +1.27\times 10^{-9}\text{ GeV}$) and reduces the mean absolute error (MAE) by a factor of \textbf{289}---from $6.04\times 10^{-3}\text{ GeV}$ down to $2.09\times 10^{-5}\text{ GeV}$, bounded solely by the decimal rounding precision of the published CSV file. A two-sample Kolmogorov--Smirnov test confirms that the exact distribution is statistically indistinguishable from the official CMS column $M$ ($p = 1.000$), whereas the $m_\mu = 0$ approximation exhibits a statistically significant shift ($p = 2.44\times 10^{-4}$), most prominent below $3\text{ GeV}$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig_cms_spectrum_residuals.pdf}
+  \caption{Top: dimuon invariant mass spectrum from CMS Open Data ($N=100{,}000$ events) comparing exact four-momentum recalculation against the official CMS column $M$. Bottom: bin-averaged absolute residual comparing the exact formula ($m_\mu = 0.1057\text{ GeV}$) with the ultrarelativistic approximation ($m_\mu = 0$).}
+  \label{fig:spectrum}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Quantitative comparison of residuals $\Delta m = m_{\mathrm{calc}} - M_{\mathrm{CMS}}$ across $N=100{,}000$ CMS Open Data events.}
+  \label{tab:kinematics}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Formulation} & $\langle \Delta m \rangle$ [GeV] & $\sigma(\Delta m)$ [GeV] & MAE [GeV] & $D_{\mathrm{KS}}$ ($p$-value) \\
+    \midrule
+    Exact ($m_\mu = 0.1057\text{ GeV}$)    & $+1.27\times 10^{-9}$ & $3.22\times 10^{-5}$ & $2.09\times 10^{-5}$ & $5.0\times 10^{-5}$ ($1.000$) \\
+    Ultrarelativistic ($m_\mu = 0$)        & $-6.04\times 10^{-3}$ & $6.15\times 10^{-3}$ & $6.04\times 10^{-3}$ & $9.5\times 10^{-3}$ ($2.4\times 10^{-4}$) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Statistical Resonance Fits vs.\ PDG Reference Values}
+
+To verify mass-scale calibration, we fitted the $J/\psi$ and $\Upsilon(1S)$ windows with a Gaussian plus linear background, and the $Z$-boson window with a Voigt profile plus exponential background (Figure~\ref{fig:fits} and Table~\ref{tab:resonances}). All three fitted masses agree with PDG~2024 reference values~\cite{pdg_review} within $0.15\%$ ($-0.025\%$ for the $Z$ boson, well within $0.12\sigma$ statistical uncertainty).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_resonance_fits.pdf}
+  \caption{Statistical fits to the $J/\psi$, $\Upsilon(1S)$, and $Z$-boson peaks in CMS Open Data (\textit{MuRun2010B}), compared against PDG reference masses.}
+  \label{fig:fits}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Fitted resonance parameters from CMS Open Data compared with PDG~2024 reference masses~\cite{pdg_review}.}
+  \label{tab:resonances}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Resonance} & $N_{\mathrm{window}}$ & $m_{\mathrm{PDG}}$ [GeV] & $m_{\mathrm{fit}} \pm \delta m$ [GeV] & $\sigma_{\mathrm{fit}}$ [GeV] & $\chi^2/\mathrm{ndof}$ & $\Delta_{\mathrm{PDG}}$ [\%] \\
+    \midrule
+    $J/\psi$       & $13{,}682$ & $3.0969$  & $3.0927 \pm 0.0005$ & $0.0329 \pm 0.0004$ & $2.33$ & $-0.14$ \\
+    $\Upsilon(1S)$ & $5{,}551$  & $9.4603$  & $9.4459 \pm 0.0049$ & $0.0898 \pm 0.0052$ & $0.81$ & $-0.15$ \\
+    $Z$ boson      & $413$      & $91.1876$ & $91.16 \pm 0.19$    & $1.80 \pm 0.72$     & $1.36$ & $-0.025$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsection{Toy Monte Carlo Validation and 3D Momentum-Space Reconstruction}
+
+In the stochastic integration test \texttt{mc\_core} ($N = 5\times 10^7$ uniform samples), the parallel estimate of $\int_0^\pi \sin(x)\,dx = 2$ yielded $I = 2.000048 \pm 0.000137$ (absolute error $4.78\times 10^{-5}$, or $0.35\sigma$), confirming stream independence across MPI ranks and $O(N^{-1/2})$ convergence. For the kinematic generator \texttt{sim\_core}, generating $100{,}000$ Voigtian $Z$-boson events ($\Gamma_Z = 2.4952\text{ GeV}$, $\sigma_{\mathrm{det}} = 1.5\text{ GeV}$) required $293{,}924$ trials, corresponding to a kinematic acceptance efficiency of $\mathbf{34.02\%}$.
+
+Figure~\ref{fig:mc_3d} compares the simulated Voigtian $Z$ lineshape against the CMS data and displays the 3D momentum-space reconstruction of real CMS event $\#12{,}696$ ($m_{\mu\mu} = 91.60\text{ GeV}$, $p_{T1}=53.9\text{ GeV}/c$, $p_{T2}=39.0\text{ GeV}/c$), showing incoming protons along the $\pm z$ beam axis and the two outgoing muons emerging from the decay vertex.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig_mc_voigt_vs_cms.pdf}
+    \caption{Voigtian \texttt{sim\_core} lineshape vs.\ CMS data.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.46\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig_3d_event.pdf}
+    \caption{3D reconstruction of CMS event $\#12{,}696$.}
+  \end{subfigure}
+  \caption{Visual validation of the toy Monte Carlo $Z$-boson lineshape and 3D momentum-space reconstruction of a real CMS dimuon event.}
+  \label{fig:mc_3d}
+\end{figure}
+
+\subsection{Parallel Scalability (Strong/Weak Scaling) and Timing Breakdown}
+
+Figure~\ref{fig:scaling} and Tables~\ref{tab:scaling}--\ref{tab:weak_scaling} summarise the experimental scaling measurements (10 runs per configuration, MPICH~4.3.2, $p \in \{1,2,3,4\}$):
+
+\begin{itemize}
+  \item \textbf{Compute-bound kernels:} In \texttt{colision\_core} (50 internal passes over $100{,}000$ events), the parallel phase achieves $S(4) = 3.20 \pm 0.69\times$ ($80.0\%$ efficiency, $f_{\mathrm{Amdahl}} = 0.90$), and $S(4) = 2.90 \pm 0.61\times$ ($f = 0.84$) end-to-end including binary cache reads. In \texttt{mc\_core} ($N=5\times 10^7$), Amdahl's fit gives $f = 0.80$ in strong scaling while maintaining near-constant runtime in weak scaling up to $10^8$ samples (Table~\ref{tab:weak_scaling}).
+  \item \textbf{Granularity and serial I/O limits:} In \texttt{sim\_core} ($N=10^5$ events), weak efficiency at $p=4$ reaches $88.5\%$ when scaling from $50{,}000$ to $200{,}000$ events; however, in strong scaling pure compute ($68\text{ ms}$ at $p=4$) becomes comparable to \texttt{MPI\_Gatherv} communication ($47\text{ ms}$) and is dominated by text CSV output ($\approx 1.43\text{ s}$). Even more starkly, in \texttt{anim\_core} parallel compute speeds up by $3.71\times$ (from $18.8\text{ ms}$ to $5.1\text{ ms}$), yet sequential CSV output on rank~0 ($1.12\text{ s}$, $>97\%$ of total runtime) caps end-to-end speedup at $0.98\times$---a textbook empirical demonstration of Amdahl's law.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_mpi_scaling.pdf}
+  \caption{Experimental MPI scalability benchmarks (10 runs, $\pm 1\sigma$ error bars): (a) strong scaling and Amdahl's law fits; (b) weak scaling efficiency (Gustafson's law); (c) stacked timing breakdown of \texttt{colision\_core} into compute, MPI communication, and rank-0 I/O.}
+  \label{fig:scaling}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Experimental strong scaling results (mean $\pm 1\sigma$ over 10 runs on Intel Core i7-1185G7, MPICH~4.3.2).}
+  \label{tab:scaling}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Kernel} & $p$ & $T_{\mathrm{mean}} \pm \sigma$ [s] & $T_{\mathrm{comp}}$ [s] & $T_{\mathrm{comm}}$ [s] & $T_{\mathrm{I/O}}$ [s] & Speedup $S(p)$ \\
+    \midrule
+    \multirow{4}{*}{\texttt{colision\_core} (par)}
+      & 1 & $1.162 \pm 0.179$ & $1.156$ & $0.006$ & $0.086$ & $1.00 \pm 0.22\times$ \\
+      & 2 & $0.634 \pm 0.231$ & $0.628$ & $0.022$ & $0.079$ & $1.83 \pm 0.73\times$ \\
+      & 3 & $0.523 \pm 0.119$ & $0.515$ & $0.021$ & $0.105$ & $2.22 \pm 0.61\times$ \\
+      & 4 & $0.363 \pm 0.054$ & $0.359$ & $0.042$ & $0.066$ & $\mathbf{3.20 \pm 0.69\times}$ \\
+    \midrule
+    \multirow{4}{*}{\texttt{mc\_core} ($5\times 10^7$)}
+      & 1 & $2.922 \pm 0.758$ & $2.922$ & $<0.001$ & --- & $1.00 \pm 0.37\times$ \\
+      & 2 & $1.212 \pm 0.347$ & $1.211$ & $0.023$  & --- & $2.41 \pm 0.93\times$ \\
+      & 3 & $1.464 \pm 0.364$ & $1.461$ & $0.155$  & --- & $2.00 \pm 0.72\times$ \\
+      & 4 & $1.238 \pm 0.414$ & $1.225$ & $0.250$  & --- & $2.36 \pm 1.00\times$ \\
+    \midrule
+    \multirow{2}{*}{\texttt{sim\_core} ($10^5$ ev.)}
+      & 1 & $0.109 \pm 0.025$ & $0.105$ & $0.004$ & $1.588$ & $1.00 \pm 0.33\times$ \\
+      & 4 & $0.094 \pm 0.012$ & $0.068$ & $0.047$ & $1.426$ & $1.16 \pm 0.31\times$ \\
+    \midrule
+    \multirow{2}{*}{\texttt{anim\_core} (E2E)}
+      & 1 & $1.115 \pm 0.084$ & $0.019$ & $0.014$ & $1.082$ & $1.00 \pm 0.11\times$ \\
+      & 4 & $1.137 \pm 0.139$ & $0.005$ & $0.018$ & $1.116$ & $0.98 \pm 0.14\times$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Experimental weak scaling results (workload proportional to $p$, mean $\pm 1\sigma$ over 10 runs).}
+  \label{tab:weak_scaling}
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Kernel} & $p$ & Total workload $N(p)$ & $T_{\mathrm{par}} \pm \sigma$ [s] & $T_{\mathrm{comm}}$ [s] & Weak efficiency $E_{\mathrm{weak}}$ [\%] \\
+    \midrule
+    \multirow{4}{*}{\texttt{mc\_core}}
+      & 1 & $2.5\times 10^7$ & $1.925 \pm 0.287$ & $<0.001$ & $100.0$ \\
+      & 2 & $5.0\times 10^7$ & $1.841 \pm 0.388$ & $0.227$  & $104.5$ \\
+      & 3 & $7.5\times 10^7$ & $1.410 \pm 0.548$ & $0.051$  & $136.5$ \\
+      & 4 & $1.0\times 10^8$ & $1.866 \pm 0.850$ & $0.223$  & $103.2$ \\
+    \midrule
+    \multirow{4}{*}{\texttt{sim\_core}}
+      & 1 & $50{,}000$  & $0.071 \pm 0.020$ & $0.004$ & $100.0$ \\
+      & 2 & $100{,}000$ & $0.059 \pm 0.015$ & $0.012$ & $120.7$ \\
+      & 3 & $150{,}000$ & $0.060 \pm 0.007$ & $0.015$ & $119.4$ \\
+      & 4 & $200{,}000$ & $0.080 \pm 0.033$ & $0.030$ & $88.5$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

@@ -1,0 +1,93 @@
+% !TeX program = pdflatex
+% !BIB TS-program = bibtex
+\documentclass[10pt,a4paper]{article}
+
+% ============================================================
+%  European Journal of Physics (EJP / IOP Publishing) Manuscript
+%  Ready for TeXstudio (MiKTeX / TeX Live)
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{top=2.2cm, bottom=2.3cm, left=2.2cm, right=2.2cm, headheight=14pt}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=accentcolor,citecolor=accentcolor,urlcolor=blue!55!black]{hyperref}
+
+\graphicspath{{figures/}}
+\emergencystretch=2.5em
+
+\definecolor{accentcolor}{HTML}{7A1F1F}
+\definecolor{softbg}{HTML}{F7F5F5}
+\definecolor{rulegray}{HTML}{CCCCCC}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{SIMEX-RACSO: CMS Open Data Kinematic Validation and MPI Simulation}}
+\fancyhead[R]{\footnotesize\textit{Morales Z\'u\~niga \& Garc\'ia Jaimes}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\section}
+  {\large\bfseries\color{accentcolor}}
+  {\thesection.}{0.5em}{}[\vspace{-4pt}\color{rulegray}\rule{\textwidth}{0.5pt}]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{black!85}}
+  {\thesubsection.}{0.5em}{}
+
+\captionsetup{font=small,labelfont={bf,color=accentcolor}}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{accentcolor} SIMEX-RACSO: A Reproducible C++17/MPI and Python Platform\\[3pt]
+  for Kinematic Validation with CMS Open Data and Monte Carlo\\[3pt]
+  Simulation of Dimuon Events\par}
+  \vspace{12pt}
+  {\large Oscar Pablo Morales Z\'u\~niga$^{1,*}$ \quad and \quad Crist\'obal Miguel Garc\'ia Jaimes$^{2}$\par}
+  \vspace{6pt}
+  \begin{minipage}{0.92\textwidth}
+    \centering\small\color{black!75}
+    $^{1}$Facultad de Ciencias F\'isico Matem\'aticas, Benem\'erita Universidad Aut\'onoma de Puebla (BUAP), Puebla, Mexico.\\
+    $^{2}$Universidad Hip\'ocrates A.C., Guerrero, Mexico.\\[3pt]
+    $^{*}$Corresponding author: \texttt{oscaripingui@gmail.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0860-2809}{0009-0006-0860-2809} \quad $\cdot$ \quad \today
+  \end{minipage}
+\end{center}
+
+\vspace{4pt}
+\input{sections/00_abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_theoretical_framework}
+\input{sections/03_architecture}
+\input{sections/04_results}
+\input{sections/05_educational_impact}
+\input{sections/06_conclusions}
+
+\section*{Data and Code Availability Statement}
+All source code (C++17/MPI parallel kernels, Python/Tkinter desktop application, SHA-256 verified CMS Open Data download script, reproducible strong/weak scaling benchmark suite, and statistical analysis scripts) is openly available under the MIT license at \url{https://github.com/OscarPab/SIMEX-RACSO}. The experimental dataset analysed in this work (\textit{MuRun2010B}, $100{,}000$ dimuon events at $\sqrt{s}=7\text{ TeV}$) is publicly available through the CERN Open Data Portal under a CC0 waiver~\cite{mccauley_dimuon,cms_doublemu_2011a,cms_primary_2011}.
+
+\section*{Acknowledgments}
+The first author gratefully acknowledges Dr.~Crist\'obal Miguel Garc\'ia Jaimes for his supervision, technical guidance, and critical feedback throughout the development of this project. The authors also thank the CMS Collaboration and CERN for releasing public open data under CC0, the Facultad de Ciencias F\'isico Matem\'aticas (BUAP), the Universidad Virtual del Estado de Guanajuato (UVEG), and the Sociedad Mexicana de F\'isica (SMF) for the opportunity to present preliminary results at the LXIX Congreso Nacional de F\'isica.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

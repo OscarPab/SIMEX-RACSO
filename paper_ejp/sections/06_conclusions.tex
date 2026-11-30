@@ -1,0 +1,14 @@
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+
+We have presented \textbf{SIMEX-RACSO}, a reproducible open-source C++17/MPI and Python platform combining real CMS Open Data kinematic validation, parallel toy Monte Carlo generation, 3D momentum-space visualisation, and empirical parallel scaling analysis.
+
+Our results support four main conclusions:
+\begin{enumerate}
+  \item \textbf{Kinematic precision:} Retaining the exact muon rest mass ($m_\mu = 0.105658\text{ GeV}/c^2$) in four-momentum reconstruction eliminates the systematic negative bias of the ultrarelativistic limit, reducing the mean absolute error against the official CMS column $M$ by a factor of 289 (Kolmogorov--Smirnov $p = 1.000$ vs.\ $p = 2.44\times 10^{-4}$).
+  \item \textbf{Spectroscopic validation:} Nonlinear fits to the $100{,}000$ events of \textit{MuRun2010B} accurately recover the PDG~2024 masses of $J/\psi$, $\Upsilon(1S)$, and the $Z$ boson within $0.15\%$ ($-0.025\%$ for the $Z$ boson), while the Voigtian toy Monte Carlo reproduces the combined natural and instrumental width of the $Z$ peak.
+  \item \textbf{Differentiated MPI scalability:} Real benchmarks across $p=1\text{--}4$ MPI processes confirm Amdahl's and Gustafson's laws: compute-bound kernels (\texttt{colision\_core} and \texttt{mc\_core}) achieve up to $3.20\times$ speedup ($f=0.90$) and high weak-scaling efficiency, whereas explicit timing breakdown exposes sequential rank-0 CSV output ($>97\%$ in \texttt{anim\_core}) as the dominant scaling barrier.
+  \item \textbf{Full reproducibility:} Separating the C++17/MPI kernels into \texttt{src/cpp/}, providing a portable \texttt{Makefile}, and automating dataset download, benchmarking, and plotting allow students, instructors, and referees to reproduce every table and figure from scratch.
+\end{enumerate}
+
+Future work will focus on: (i) implementing parallel distributed I/O via MPI-IO (\texttt{MPI\_File\_read\_at}) to remove the rank-0 I/O bottleneck; (ii) extending resonance fits to resolved $\Upsilon(1S,2S,3S)$ sub-states and the four-lepton Higgs channel ($H \to ZZ^* \to 4\ell$) in CMS 2011--2012 Open Data; and (iii) benchmarking real network latency and energy efficiency (events per Joule) on a physical distributed ARM/mini-PC cluster.

@@ -4,11 +4,10 @@
 
 % ============================================================
 %  European Journal of Physics (EJP / IOP Publishing) Manuscript
-%  Ready for TeXstudio (MiKTeX / TeX Live)
 % ============================================================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[english]{babel}
+\usepackage[british]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{geometry}
@@ -57,9 +56,10 @@
 
 \thispagestyle{plain}
 \begin{center}
-  {\LARGE\bfseries\color{accentcolor} SIMEX-RACSO: A Reproducible C++17/MPI and Python Platform\\[3pt]
-  for Kinematic Validation with CMS Open Data and Monte Carlo\\[3pt]
-  Simulation of Dimuon Events\par}
+  \begin{minipage}{0.94\textwidth}
+    \centering
+    {\LARGE\bfseries\color{accentcolor} SIMEX-RACSO: A Reproducible C++17/MPI and Python Platform for Kinematic Validation with CMS Open Data and Monte Carlo Simulation of Dimuon Events\par}
+  \end{minipage}
   \vspace{12pt}
   {\large Oscar Pablo Morales Z\'u\~niga$^{1,*}$ \quad and \quad Crist\'obal Miguel Garc\'ia Jaimes$^{2}$\par}
   \vspace{6pt}
@@ -67,7 +67,7 @@
     \centering\small\color{black!75}
     $^{1}$Facultad de Ciencias F\'isico Matem\'aticas, Benem\'erita Universidad Aut\'onoma de Puebla (BUAP), Puebla, Mexico.\\
     $^{2}$Universidad Hip\'ocrates A.C., Guerrero, Mexico.\\[3pt]
-    $^{*}$Corresponding author: \texttt{oscaripingui@gmail.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0860-2809}{0009-0006-0860-2809} \quad $\cdot$ \quad \today
+    $^{*}$Corresponding author: \texttt{oscaripingui@gmail.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-0860-2809}{0009-0006-0860-2809}
   \end{minipage}
 \end{center}
 
@@ -82,9 +82,9 @@
 \input{sections/06_conclusions}
 
 \section*{Data and Code Availability Statement}
-All source code (C++17/MPI parallel kernels, Python/Tkinter desktop application, SHA-256 verified CMS Open Data download script, reproducible strong/weak scaling benchmark suite, and statistical analysis scripts) is openly available under the MIT license at \url{https://github.com/OscarPab/SIMEX-RACSO}. The experimental dataset analysed in this work (\textit{MuRun2010B}, $100{,}000$ dimuon events at $\sqrt{s}=7\text{ TeV}$) is publicly available through the CERN Open Data Portal under a CC0 waiver~\cite{mccauley_dimuon,cms_doublemu_2011a,cms_primary_2011}.
+All source code, including the C++17/MPI parallel kernels, the Python/Tkinter desktop interface, the SHA-256 verified CMS Open Data retrieval script, the strong and weak scaling benchmark suite, and the statistical fitting scripts, is publicly available under the MIT licence at \url{https://github.com/OscarPab/SIMEX-RACSO}. The experimental dataset analysed in this study (\textit{MuRun2010B}, $100{,}000$ dimuon events at $\sqrt{s}=7\text{ TeV}$) is openly available through the CERN Open Data Portal under a CC0 waiver~\cite{mccauley_dimuon}.
 
-\section*{Acknowledgments}
+\section*{Acknowledgements}
 The first author gratefully acknowledges Dr.~Crist\'obal Miguel Garc\'ia Jaimes for his supervision, technical guidance, and critical feedback throughout the development of this project. The authors also thank the CMS Collaboration and CERN for releasing public open data under CC0, the Facultad de Ciencias F\'isico Matem\'aticas (BUAP), the Universidad Virtual del Estado de Guanajuato (UVEG), and the Sociedad Mexicana de F\'isica (SMF) for the opportunity to present preliminary results at the LXIX Congreso Nacional de F\'isica.
 
 \bibliographystyle{unsrtnat}

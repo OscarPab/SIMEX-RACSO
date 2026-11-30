@@ -139,8 +139,8 @@ def load_cms_data(csv_path: Path):
 
 def save_fig(fig, outdir: Path, stem: str):
     outdir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(outdir / f"{stem}.pdf", bbox_inches="tight")
-    fig.savefig(outdir / f"{stem}.png", bbox_inches="tight", dpi=300)
+    fig.savefig(outdir / f"{stem}.pdf", bbox_inches="tight", pad_inches=0.22)
+    fig.savefig(outdir / f"{stem}.png", bbox_inches="tight", pad_inches=0.22, dpi=300)
     plt.close(fig)
 
 
@@ -434,8 +434,9 @@ def plot_3d_z_event(cms: dict, figdir: Path, t: dict):
     p2 = np.array([pt2 * np.cos(phi2), pt2 * np.sin(phi2), pt2 * np.sinh(eta2)])
     lim = max(np.max(np.abs(p1)), np.max(np.abs(p2))) * 1.15
 
-    fig = plt.figure(figsize=(6.2, 5.2))
+    fig = plt.figure(figsize=(6.6, 5.4))
     ax = fig.add_subplot(111, projection="3d")
+    fig.subplots_adjust(left=0.04, right=0.88, bottom=0.06, top=0.92)
 
     ax.plot([0, 0], [0, 0], [-lim, 0], color="#455a64", ls="--", lw=1.6, label=t["ev_beam"])
     ax.plot([0, 0], [0, 0], [lim, 0], color="#455a64", ls="--", lw=1.6)

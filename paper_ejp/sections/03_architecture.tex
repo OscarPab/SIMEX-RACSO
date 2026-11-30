@@ -3,12 +3,7 @@
 
 \subsection{Three-Layer Modular Design}
 
-SIMEX-RACSO decouples high-performance numerical kernels from orchestration and statistical analysis through a three-layer architecture (Figure~\ref{fig:architecture}):
-\begin{enumerate}
-  \item \textbf{C++17 + MPI parallel kernels (\texttt{src/cpp/}):} Four standalone executables compiled with \texttt{mpicxx -std=c++17 -O3 -Wall -Wextra -Wpedantic} under the MPI standard~\cite{mpi40_forum,gropp2014mpi} (MPICH~4.3.2 Hydra) and built via a portable \texttt{Makefile}.
-  \item \textbf{Reproducible CLI scripts (\texttt{scripts/}):} Automate SHA-256 verified dataset retrieval (\texttt{download\_cms\_\allowbreak data.py}), systematic strong/weak scaling benchmarks (\texttt{run\_\allowbreak benchmarks.py}), and statistical resonance fitting with vector figure export (\texttt{analyze\_\allowbreak physics.py}) using NumPy~\cite{harris2020numpy}, SciPy, and Matplotlib~\cite{hunter2007matplotlib}.
-  \item \textbf{Interactive desktop GUI (\texttt{ClusterApp.py}):} A Python/Tkinter interface orchestrating local runs (native Linux or Windows via WSL2~\cite{wsl2024docs}) or remote SSH clusters~\cite{ylonen2006ssh} using MPICH Hydra syntax (\texttt{mpirun -hosts ... -ppn 1 -np p}), alongside interactive 3D momentum-space visualisation and automated PDF reporting.
-\end{enumerate}
+SIMEX-RACSO separates compiled numerical kernels from orchestration and statistical analysis using the three-layer layout shown in Figure~\ref{fig:architecture}. Layer~2 contains four standalone C++17/MPI executables in \texttt{src/cpp/}, compiled with \texttt{mpicxx -std=c++17 -O3 -Wall -Wextra -Wpedantic} under MPICH~4.3.2 Hydra~\cite{mpi40_forum,gropp2014mpi} via a portable \texttt{Makefile}. Layer~3 consists of reproducible command-line scripts in \texttt{scripts/} (\texttt{download\_cms\_\allowbreak data.py} for SHA-256 verified retrieval, \texttt{run\_\allowbreak benchmarks.py} for scaling sweeps, and \texttt{analyze\_\allowbreak physics.py} for resonance fits and vector plots with NumPy~\cite{harris2020numpy}, SciPy, and Matplotlib~\cite{hunter2007matplotlib}), together with an optional Python/Tkinter desktop application (\texttt{ClusterApp.py}) that provides interactive 3D visualisations and PDF reports. Layer~1 abstracts execution across either a local multicore Linux/WSL2 workstation~\cite{wsl2024docs} or a remote SSH cluster~\cite{ylonen2006ssh} launched with MPICH Hydra syntax (\texttt{mpirun -hosts ... -ppn 1 -np p}).
 
 \begin{figure}[H]
   \centering
@@ -42,15 +37,14 @@ SIMEX-RACSO decouples high-performance numerical kernels from orchestration and 
 
 \subsection{Overview of the Four MPI Kernels}
 
-All kernels eliminate event truncation when $N$ is not divisible by $p$ via exact load partitioning ($n_r = \lfloor N/p \rfloor + \mathbb{I}[r < N \bmod p]$) combined with \texttt{MPI\_Scatterv}, \texttt{MPI\_Gatherv}, and \texttt{MPI\_Reduce}:
+To avoid discarding remainder events when $N$ is not divisible by $p$, every kernel assigns $n_r = \lfloor N/p \rfloor + \mathbb{I}[r < N \bmod p]$ items to rank~$r$ and communicates via \texttt{MPI\_Scatterv}, \texttt{MPI\_Gatherv}, and \texttt{MPI\_Reduce}.
 
-\begin{itemize}
-  \item \texttt{mc\_core}: Estimates $I = \int_0^\pi \sin(x)\,dx$ using independent \texttt{std::mt19937\_64} streams~\cite{matsumoto1998mt} seeded deterministically per rank ($2026 + 1000003\,r$). Reduces both first and second moments to report the integral estimate, its standard error $\sigma_I$, and the maximum wall-clock time across ranks (\texttt{MPI\_MAX}).
-  \item \texttt{colision\_core}: Rank~0 parses the CMS CSV using low-level \texttt{fgets}+\texttt{strtod} and caches the binary array in \texttt{cern\_cache.dat}. Filtered events are distributed via \texttt{MPI\_Scatterv}; each rank evaluates both $m_{\mathrm{exact}}$ (Eq.~\ref{eq:exact_mass}) and $m_{\mathrm{ultra}}$ (Eq.~\ref{eq:ultra_mass}), aggregating histograms and residual moments with \texttt{MPI\_Reduce} while timing I/O, MPI communication, and compute phases separately.
-  \item \texttt{anim\_core}: Reuses \texttt{cern\_cache.dat}, scatters events via \texttt{MPI\_Scatterv}, computes exact invariant masses, and gathers 3D event records to rank~0 via \texttt{MPI\_Gatherv}.
-  \item \texttt{sim\_core}: Generates synthetic events in parallel under Gaussian or Voigtian mass profiles, tracks kinematic acceptance efficiency (accepted events divided by total trials), and gathers the output to rank~0 via \texttt{MPI\_Gatherv}.
-\end{itemize}
+The first kernel, \texttt{mc\_core}, estimates $I = \int_0^\pi \sin(x)\,dx$ with independent \texttt{std::mt19937\_64} generators~\cite{matsumoto1998mt} seeded deterministically per rank ($2026 + 1000003\,r$). It reduces both first and second moments to compute the integral estimate and its standard error $\sigma_I$, and reports the maximum wall-clock time across ranks via \texttt{MPI\_MAX}.
+
+The second kernel, \texttt{colision\_core}, parses the CMS CSV file on rank~0 with \texttt{fgets} and \texttt{strtod} and writes a binary cache (\texttt{cern\_cache.dat}) to accelerate subsequent runs. Filtered events are distributed via \texttt{MPI\_Scatterv}; each rank computes both $m_{\mathrm{exact}}$ (Eq.~\ref{eq:exact_mass}) and $m_{\mathrm{ultra}}$ (Eq.~\ref{eq:ultra_mass}) and aggregates histograms and residual statistics with \texttt{MPI\_Reduce}, recording I/O, MPI communication, and compute times separately.
+
+The third kernel, \texttt{anim\_core}, reuses \texttt{cern\_cache.dat}, distributes events via \texttt{MPI\_Scatterv}, computes exact invariant masses, and gathers the event table to rank~0 via \texttt{MPI\_Gatherv} for 3D reconstruction. The fourth kernel, \texttt{sim\_core}, generates synthetic dimuon events in parallel under Gaussian or Voigtian mass profiles, records the kinematic acceptance efficiency (accepted events divided by total trials), and gathers the output to rank~0 via \texttt{MPI\_Gatherv}.
 
 \subsection{Experimental Benchmark Environment}
 
-To ensure strictly real and reproducible measurements (without synthetic hardware scaling factors), all benchmarks in Section~\ref{sec:results} were executed on an Intel Core i7-1185G7 workstation (3.00~GHz, 4 physical cores / 8 logical threads, Ubuntu under WSL2~\cite{wsl2024docs}, \texttt{g++}~15.2.0, MPICH Hydra~4.3.2), varying $p \in \{1, 2, 3, 4\}$ (one MPI rank per physical core) and averaging 10 independent runs per configuration ($\pm 1\sigma$).
+To ensure that all reported timings reflect real hardware behaviour without synthetic scaling factors, the benchmarks in Section~\ref{sec:results} were executed on an Intel Core i7-1185G7 workstation (3.00~GHz base clock, 4 physical cores / 8 logical threads, Ubuntu under WSL2~\cite{wsl2024docs}, \texttt{g++}~15.2.0, MPICH Hydra~4.3.2). We varied $p \in \{1, 2, 3, 4\}$ (one MPI rank per physical core) and averaged 10 independent runs per configuration, reporting the sample mean and standard deviation ($\pm 1\sigma$).

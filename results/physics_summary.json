@@ -55,7 +55,7 @@
   },
   "mc_comparison": {
     "n_cms_z": 500,
-    "n_sim_z": 196607
+    "n_sim_z": 98306
   },
   "mpi_scaling": {
     "amdahl_f": {

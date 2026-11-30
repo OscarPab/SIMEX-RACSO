@@ -3,9 +3,9 @@
 
 \subsection{Kinematic Validation: Exact Formula vs.\ Ultrarelativistic Approximation}
 
-Figure~\ref{fig:spectrum} shows the dimuon invariant mass spectrum over $m_{\mu\mu} \in [2.0, 120]\text{ GeV}/c^2$ reconstructed by \texttt{colision\_core} from all $100{,}000$ events of \textit{MuRun2010B}~\cite{mccauley_dimuon} (zero events discarded via \texttt{MPI\_Scatterv}). The $J/\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$, and $Z$-boson resonances are clearly resolved.
+Figure~\ref{fig:spectrum} presents the dimuon invariant mass spectrum over $m_{\mu\mu} \in [2.0, 120]\text{ GeV}/c^2$ reconstructed by \texttt{colision\_core} from all $100{,}000$ events of \textit{MuRun2010B}~\cite{mccauley_dimuon}, with zero events discarded thanks to \texttt{MPI\_Scatterv}. The $J/\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$, and $Z$-boson resonances stand out clearly above the continuum background.
 
-The lower panel of Figure~\ref{fig:spectrum} and Table~\ref{tab:kinematics} quantify the effect of retaining the muon rest mass ($m_\mu = 0.105658\text{ GeV}/c^2$) compared to the massless ultrarelativistic limit ($m_\mu = 0$). Exact four-momentum reconstruction removes the systematic negative bias ($\langle \Delta m \rangle = +1.27\times 10^{-9}\text{ GeV}$) and reduces the mean absolute error (MAE) by a factor of \textbf{289}---from $6.04\times 10^{-3}\text{ GeV}$ down to $2.09\times 10^{-5}\text{ GeV}$, bounded solely by the decimal rounding precision of the published CSV file. A two-sample Kolmogorov--Smirnov test confirms that the exact distribution is statistically indistinguishable from the official CMS column $M$ ($p = 1.000$), whereas the $m_\mu = 0$ approximation exhibits a statistically significant shift ($p = 2.44\times 10^{-4}$), most prominent below $3\text{ GeV}$.
+The lower panel of Figure~\ref{fig:spectrum} and Table~\ref{tab:kinematics} quantify the consequence of keeping the muon rest mass ($m_\mu = 0.105658\text{ GeV}/c^2$) rather than using the massless limit ($m_\mu = 0$). Exact four-momentum reconstruction removes the systematic negative bias ($\langle \Delta m \rangle = +1.27\times 10^{-9}\text{ GeV}$) and reduces the mean absolute error (MAE) by a factor of \textbf{289}, from $6.04\times 10^{-3}\text{ GeV}$ down to $2.09\times 10^{-5}\text{ GeV}$, limited only by the decimal precision of the published CSV file. A two-sample Kolmogorov--Smirnov test confirms that the exact distribution is statistically indistinguishable from the official CMS column $M$ ($p = 1.000$), whereas the $m_\mu = 0$ approximation produces a statistically significant downward shift ($p = 2.44\times 10^{-4}$), most pronounced below $3\text{ GeV}$.
 
 \begin{figure}[H]
   \centering
@@ -31,7 +31,7 @@ The lower panel of Figure~\ref{fig:spectrum} and Table~\ref{tab:kinematics} quan
 
 \subsection{Statistical Resonance Fits vs.\ PDG Reference Values}
 
-To verify mass-scale calibration, we fitted the $J/\psi$ and $\Upsilon(1S)$ windows with a Gaussian plus linear background, and the $Z$-boson window with a Voigt profile plus exponential background (Figure~\ref{fig:fits} and Table~\ref{tab:resonances}). All three fitted masses agree with PDG~2024 reference values~\cite{pdg_review} within $0.15\%$ ($-0.025\%$ for the $Z$ boson, well within $0.12\sigma$ statistical uncertainty).
+To verify mass-scale calibration, we fitted the $J/\psi$ and $\Upsilon(1S)$ windows with a Gaussian plus linear background, and the $Z$-boson window with a Voigt profile plus exponential background (Figure~\ref{fig:fits} and Table~\ref{tab:resonances}). All three fitted masses agree with PDG~2024 reference values~\cite{pdg_review} to within $0.15\%$, with the $Z$-boson mass ($91.16 \pm 0.19\text{ GeV}$) matching the PDG value within $0.12\sigma$ ($-0.025\%$). For the high-statistics $J/\psi$ peak ($N=13{,}682$), the fitted Gaussian centroid lies $4.2\text{ MeV}$ ($-0.14\%$) below the PDG mass with $\chi^2/\mathrm{ndof}=2.33$. This small downward pull is physically expected: final-state electromagnetic radiation (FSR) from the outgoing muons creates a low-mass radiative tail that shifts a symmetric Gaussian fit slightly below the pole mass, an effect normally modelled in full collider analyses with a Crystal Ball function.
 
 \begin{figure}[H]
   \centering
@@ -58,35 +58,34 @@ To verify mass-scale calibration, we fitted the $J/\psi$ and $\Upsilon(1S)$ wind
 
 \subsection{Toy Monte Carlo Validation and 3D Momentum-Space Reconstruction}
 
-In the stochastic integration test \texttt{mc\_core} ($N = 5\times 10^7$ uniform samples), the parallel estimate of $\int_0^\pi \sin(x)\,dx = 2$ yielded $I = 2.000048 \pm 0.000137$ (absolute error $4.78\times 10^{-5}$, or $0.35\sigma$), confirming stream independence across MPI ranks and $O(N^{-1/2})$ convergence. For the kinematic generator \texttt{sim\_core}, generating $100{,}000$ Voigtian $Z$-boson events ($\Gamma_Z = 2.4952\text{ GeV}$, $\sigma_{\mathrm{det}} = 1.5\text{ GeV}$) required $293{,}924$ trials, corresponding to a kinematic acceptance efficiency of $\mathbf{34.02\%}$.
+In the stochastic integration baseline \texttt{mc\_core} ($N = 5\times 10^7$ uniform samples), the parallel estimate of $\int_0^\pi \sin(x)\,dx = 2$ yielded $I = 2.000048 \pm 0.000137$ (absolute error $4.78\times 10^{-5}$, or $0.35\sigma$), confirming statistical independence across MPI rank streams and $O(N^{-1/2})$ convergence. In the kinematic generator \texttt{sim\_core}, generating $100{,}000$ Voigtian $Z$-boson events ($\Gamma_Z = 2.4952\text{ GeV}$, $\sigma_{\mathrm{det}} = 1.5\text{ GeV}$) required $293{,}924$ kinematic trials, giving an acceptance efficiency of $\mathbf{34.02\%}$.
 
-Figure~\ref{fig:mc_3d} compares the simulated Voigtian $Z$ lineshape against the CMS data and displays the 3D momentum-space reconstruction of real CMS event $\#12{,}696$ ($m_{\mu\mu} = 91.60\text{ GeV}$, $p_{T1}=53.9\text{ GeV}/c$, $p_{T2}=39.0\text{ GeV}/c$), showing incoming protons along the $\pm z$ beam axis and the two outgoing muons emerging from the decay vertex.
+Figure~\ref{fig:mc_3d} compares the resulting Voigtian $Z$ lineshape (selecting the events falling inside the plotted window $[75, 108]\text{ GeV}$) against the CMS data, alongside the 3D momentum-space reconstruction of real CMS event $\#12{,}696$ ($m_{\mu\mu} = 91.60\text{ GeV}$, $p_{T1}=53.9\text{ GeV}/c$, $p_{T2}=39.0\text{ GeV}/c$). The 3D view depicts the incoming proton beams along $\pm z$ and both outgoing muons emerging from the decay vertex.
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.52\textwidth}
+  \begin{subfigure}[b]{0.50\textwidth}
     \centering
     \includegraphics[width=\textwidth]{fig_mc_voigt_vs_cms.pdf}
     \caption{Voigtian \texttt{sim\_core} lineshape vs.\ CMS data.}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[b]{0.46\textwidth}
+  \begin{subfigure}[b]{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{fig_3d_event.pdf}
     \caption{3D reconstruction of CMS event $\#12{,}696$.}
   \end{subfigure}
-  \caption{Visual validation of the toy Monte Carlo $Z$-boson lineshape and 3D momentum-space reconstruction of a real CMS dimuon event.}
+  \caption{Visual validation of the toy Monte Carlo $Z$-boson lineshape (from $100{,}000$ generated Voigtian events) and 3D momentum-space reconstruction of a real CMS dimuon event.}
   \label{fig:mc_3d}
 \end{figure}
 
 \subsection{Parallel Scalability (Strong/Weak Scaling) and Timing Breakdown}
 
-Figure~\ref{fig:scaling} and Tables~\ref{tab:scaling}--\ref{tab:weak_scaling} summarise the experimental scaling measurements (10 runs per configuration, MPICH~4.3.2, $p \in \{1,2,3,4\}$):
+Figure~\ref{fig:scaling} and Tables~\ref{tab:scaling}--\ref{tab:weak_scaling} summarise the scaling measurements over 10 runs per configuration ($p \in \{1,2,3,4\}$, MPICH~4.3.2).
 
-\begin{itemize}
-  \item \textbf{Compute-bound kernels:} In \texttt{colision\_core} (50 internal passes over $100{,}000$ events), the parallel phase achieves $S(4) = 3.20 \pm 0.69\times$ ($80.0\%$ efficiency, $f_{\mathrm{Amdahl}} = 0.90$), and $S(4) = 2.90 \pm 0.61\times$ ($f = 0.84$) end-to-end including binary cache reads. In \texttt{mc\_core} ($N=5\times 10^7$), Amdahl's fit gives $f = 0.80$ in strong scaling while maintaining near-constant runtime in weak scaling up to $10^8$ samples (Table~\ref{tab:weak_scaling}).
-  \item \textbf{Granularity and serial I/O limits:} In \texttt{sim\_core} ($N=10^5$ events), weak efficiency at $p=4$ reaches $88.5\%$ when scaling from $50{,}000$ to $200{,}000$ events; however, in strong scaling pure compute ($68\text{ ms}$ at $p=4$) becomes comparable to \texttt{MPI\_Gatherv} communication ($47\text{ ms}$) and is dominated by text CSV output ($\approx 1.43\text{ s}$). Even more starkly, in \texttt{anim\_core} parallel compute speeds up by $3.71\times$ (from $18.8\text{ ms}$ to $5.1\text{ ms}$), yet sequential CSV output on rank~0 ($1.12\text{ s}$, $>97\%$ of total runtime) caps end-to-end speedup at $0.98\times$---a textbook empirical demonstration of Amdahl's law.
-\end{itemize}
+On the compute-dominated validation loop \texttt{colision\_core} (50 internal passes over $100{,}000$ events), the parallel phase reaches $S(4) = 3.20 \pm 0.69\times$ ($80.0\%$ efficiency, Amdahl parallel fraction $f = 0.90$), and $S(4) = 2.90 \pm 0.61\times$ ($f = 0.84$) end-to-end when binary cache reads are included. In \texttt{mc\_core} ($N=5\times 10^7$), Amdahl's fit gives $f = 0.80$ in strong scaling while keeping runtime roughly flat as total samples increase fourfold to $10^8$ in weak scaling (Table~\ref{tab:weak_scaling}).
+
+Two important practical effects appear in the raw timings. First, because the workstation uses a mobile processor (Intel i7-1185G7) under WSL2, dynamic frequency scaling (Intel Turbo Boost) and thermal throttling between consecutive runs introduce run-to-run dispersion of $20\text{--}35\%$ and occasional apparent weak efficiencies above $100\%$ (for example, $136.5\%$ at $p=3$ in \texttt{mc\_core}) whenever the $p=1$ baseline experiences a brief clock drop. Reporting both mean $\pm 1\sigma$ and noting this thermal/clock behaviour is essential when benchmarking on commodity laptops. Second, \texttt{sim\_core} and \texttt{anim\_core} highlight granularity and serial I/O limits: in \texttt{sim\_core} ($N=10^5$), pure compute drops to $68\text{ ms}$ at $p=4$, becoming comparable to \texttt{MPI\_Gatherv} ($47\text{ ms}$) and dwarfed by text CSV writing ($\approx 1.43\text{ s}$). In \texttt{anim\_core}, parallel compute accelerates by $3.71\times$ (from $18.8\text{ ms}$ to $5.1\text{ ms}$), yet sequential CSV output on rank~0 ($1.12\text{ s}$, over $97\%$ of total runtime) holds end-to-end speedup at $0.98\times$, offering a direct empirical demonstration of Amdahl's law.
 
 \begin{figure}[H]
   \centering

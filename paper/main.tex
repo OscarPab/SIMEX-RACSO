@@ -1,3 +1,5 @@
+% !TeX program = pdflatex
+% !BIB TS-program = bibtex
 \documentclass[11pt,a4paper]{article}
 
 % ============================================================
@@ -5,7 +7,8 @@
 % ============================================================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla]{babel}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\decimalpoint
 \usepackage{lmodern}
 \usepackage{geometry}
 \geometry{margin=2.4cm}
@@ -39,10 +42,9 @@
 \title{\textbf{SIMEX-RACSO: Plataforma reproducible en C++17/MPI y Python para la validación cinemática con CMS Open Data y simulación Monte Carlo de eventos dimuónicos}}
 
 \author{
-  Oscar Pablo Morales Zúñiga$^{1,2,*}$ \quad y \quad Cristóbal Miguel García Jaimes$^{3}$ \\[6pt]
+  Oscar Pablo Morales Zúñiga$^{1,*}$ \quad y \quad Cristóbal Miguel García Jaimes$^{2}$ \\[6pt]
   \small $^{1}$Facultad de Ciencias Físico Matemáticas, Benemérita Universidad Autónoma de Puebla (BUAP), Puebla, México.\\
-  \small $^{2}$Facultad de Ingenierías, Universidad Virtual del Estado de Guanajuato (UVEG), Guanajuato, México.\\
-  \small $^{3}$Universidad Hipócrates A.C., Guerrero, México.\\
+  \small $^{2}$Universidad Hipócrates A.C., Guerrero, México.\\
   \small $^{*}$Autor de correspondencia: \texttt{oscaripingui@gmail.com}
 }
 
@@ -65,7 +67,7 @@
 El código fuente completo (kernels en C++17/MPI, aplicación de escritorio en Python/Tkinter, scripts de descarga verificada del conjunto de datos CMS Open Data, suite de benchmarks reproducibles y scripts de análisis estadístico) se encuentra disponible bajo licencia MIT en \url{https://github.com/OscarPab/SIMEX-RACSO}. El conjunto de datos experimental utilizado (\textit{MuRun2010B}, $100{,}000$ eventos dimuónicos a $\sqrt{s}=7\text{ TeV}$) es de acceso público en el portal CERN Open Data~\cite{cms_opendata_700}.
 
 \section*{Agradecimientos}
-Los autores agradecen a la Colaboración CMS y al CERN por la liberación pública de datos abiertos bajo licencia CC0, a la Facultad de Ciencias Físico Matemáticas de la BUAP, a la UVEG y a la Sociedad Mexicana de Física por el espacio de discusión en el LXIX Congreso Nacional de Física.
+El primer autor agradece especialmente al Dr.~Cristóbal Miguel García Jaimes por su dirección, correcciones técnicas y orientación académica fundamentales a lo largo del desarrollo de este trabajo. Asimismo, los autores agradecen a la Colaboración CMS y al CERN por la liberación pública de datos abiertos bajo licencia CC0, a la Facultad de Ciencias Físico Matemáticas de la BUAP, a la Universidad Virtual del Estado de Guanajuato (UVEG) y a la Sociedad Mexicana de Física por el espacio de discusión en el LXIX Congreso Nacional de Física.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

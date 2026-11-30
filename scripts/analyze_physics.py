@@ -124,16 +124,15 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
     ax1.step(centers, h_cms, where="mid", color="#111111", ls=":", lw=1.2, label="CMS Open Data (columna $M$)")
     ax1.set_xscale("log")
     ax1.set_yscale("log")
+    ax1.set_ylim(1, max(h_cms) * 4.5)
     ax1.set_ylabel("Eventos por bin")
     ax1.set_title("Espectro de masa invariante dimuónica (CMS Open Data, $N=100{,}000$)")
 
     annotations = [
-        (0.78, r"$\rho/\omega$", 1.4),
-        (1.02, r"$\phi$", 1.4),
-        (3.10, r"$J/\psi$", 1.5),
-        (3.69, r"$\psi(2S)$", 1.8),
-        (9.46, r"$\Upsilon(1S\text{--}3S)$", 1.6),
-        (91.19, r"$Z$", 1.8),
+        (3.10, r"$J/\psi$", 1.7),
+        (3.69, r"$\psi(2S)$", 2.2),
+        (9.46, r"$\Upsilon(1S\text{--}3S)$", 2.0),
+        (91.19, r"$Z$", 2.4),
     ]
     for mass, label, mult in annotations:
         idx = np.argmin(np.abs(centers - mass))
@@ -143,7 +142,7 @@ def plot_spectrum_and_residuals(cms: dict, figdir: Path) -> dict:
             ha="center", fontsize=8.5, fontweight="bold",
             arrowprops=dict(arrowstyle="->", color="#444444", lw=0.7),
         )
-    ax1.legend(loc="upper right", frameon=True)
+    ax1.legend(loc="lower left", frameon=True)
 
     # Panel inferior: error sistematico medio |Delta m| por bin de masa
     res_bins = np.logspace(np.log10(0.3), np.log10(120.0), 40)
@@ -236,7 +235,8 @@ def fit_resonances(cms: dict, figdir: Path) -> dict:
         ax.plot(xfine, ybg, "--", color="#666666", lw=1.1, label="Fondo")
         ax.axvline(m_pdg, color="#1565c0", ls=":", lw=1.2, label=f"PDG: {m_pdg:.4f} GeV")
 
-        ax.set_title(f"{label} ($m = {m_fit:.3f} \\pm {m_err:.3f}$ GeV)")
+        prec = 4 if key == "J/psi" else (3 if key == "Upsilon" else 2)
+        ax.set_title(f"{label} ($m = {m_fit:.{prec}f} \\pm {m_err:.{prec}f}$ GeV)")
         ax.set_xlabel(r"$m_{\mu\mu}$ [GeV/$c^2$]")
         if key == "J/psi":
             ax.set_ylabel("Eventos / bin")
@@ -359,7 +359,7 @@ def plot_scaling(bench_dir: Path, figdir: Path) -> dict:
     ax.set_xticklabels([str(int(p)) for p in p_vals])
     ax.set_xlabel("Procesos MPI ($p$)")
     ax.set_ylabel("Tiempo medio [ms]")
-    ax.set_title("(c) Desglose temporal (`colision_core`)")
+    ax.set_title("(c) Desglose temporal (colision_core)")
     ax.legend(fontsize=7.8)
 
     fig.tight_layout()

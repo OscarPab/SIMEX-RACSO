@@ -59,14 +59,14 @@
   },
   "mpi_scaling": {
     "amdahl_f": {
-      "mc_core": 0.7980177777521933,
-      "sim_core": 3.084502702795013e-10,
-      "colision_core_par": 0.8962559341055806,
-      "colision_core_e2e": 0.843905335560448
+      "mc_core": 0.9912043149112956,
+      "sim_core": 0.7891857248263222,
+      "colision_core_par": 0.5827257441366679,
+      "colision_core_e2e": 0.4530683799685849
     },
     "weak_eff_p4_pct": {
-      "mc_core": 103.1707966974048,
-      "sim_core": 88.5136621393393
+      "mc_core": 111.9363357117541,
+      "sim_core": 41.33520111393088
     }
   },
   "event_3d": {

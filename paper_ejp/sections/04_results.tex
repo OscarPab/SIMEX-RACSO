@@ -81,54 +81,56 @@ Figure~\ref{fig:mc_3d} compares the resulting Voigtian $Z$ lineshape (selecting 
 
 \subsection{Parallel Scalability (Strong/Weak Scaling) and Timing Breakdown}
 
-Figure~\ref{fig:scaling} and Tables~\ref{tab:scaling}--\ref{tab:weak_scaling} summarise the scaling measurements over 10 runs per configuration ($p \in \{1,2,3,4\}$, MPICH~4.3.2).
+Figure~\ref{fig:scaling} and Tables~\ref{tab:scaling}--\ref{tab:weak_scaling} summarise the scaling measurements over 15 native runs per configuration inside Ubuntu/WSL2 ($p \in \{1,2,3,4\}$, MPICH~4.3.2).
 
-On the compute-dominated validation loop \texttt{colision\_core} (50 internal passes over $100{,}000$ events), the parallel phase reaches $S(4) = 3.20 \pm 0.69\times$ ($80.0\%$ efficiency, Amdahl parallel fraction $f = 0.90$), and $S(4) = 2.90 \pm 0.61\times$ ($f = 0.84$) end-to-end when binary cache reads are included. In \texttt{mc\_core} ($N=5\times 10^7$), Amdahl's fit gives $f = 0.80$ in strong scaling while keeping runtime roughly flat as total samples increase fourfold to $10^8$ in weak scaling (Table~\ref{tab:weak_scaling}).
+The four kernels display the expected hierarchy of parallel scalability. On the purely compute-bound integration kernel \texttt{mc\_core} ($N=5\times 10^7$), Amdahl's fit yields $f = 0.99$ with $S(4) = 3.13 \pm 0.53\times$ ($78.3\%$ efficiency), and weak scaling maintains near-constant runtime as the workload grows fourfold to $10^8$ samples (Table~\ref{tab:weak_scaling}). On the kinematic generator \texttt{sim\_core} ($N=10^5$ Voigtian events), strong scaling progresses monotonically up to $S(4) = 2.82 \pm 1.43\times$ ($70.4\%$ efficiency, $f = 0.79$), while weak scaling decreases smoothly from $100\%$ to $41.3\%$ as the \texttt{MPI\_Gatherv} payload grows from $50{,}000$ to $200{,}000$ events. On \texttt{colision\_core} (50 internal passes over $100{,}000$ events), memory bandwidth and communication overhead yield $f = 0.58$ for the parallel phase (peaking at $1.93 \pm 0.56\times$ for $p=3$) and $f = 0.45$ end-to-end when binary cache reads are included.
 
-Two important practical effects appear in the raw timings. First, because the workstation uses a mobile processor (Intel i7-1185G7) under WSL2, dynamic frequency scaling (Intel Turbo Boost) and thermal throttling between consecutive runs introduce run-to-run dispersion of $20\text{--}35\%$ and occasional apparent weak efficiencies above $100\%$ (for example, $136.5\%$ at $p=3$ in \texttt{mc\_core}) whenever the $p=1$ baseline experiences a brief clock drop. Reporting both mean $\pm 1\sigma$ and noting this thermal/clock behaviour is essential when benchmarking on commodity laptops. Second, \texttt{sim\_core} and \texttt{anim\_core} highlight granularity and serial I/O limits: in \texttt{sim\_core} ($N=10^5$), pure compute drops to $68\text{ ms}$ at $p=4$, becoming comparable to \texttt{MPI\_Gatherv} ($47\text{ ms}$) and dwarfed by text CSV writing ($\approx 1.43\text{ s}$). In \texttt{anim\_core}, parallel compute accelerates by $3.71\times$ (from $18.8\text{ ms}$ to $5.1\text{ ms}$), yet sequential CSV output on rank~0 ($1.12\text{ s}$, over $97\%$ of total runtime) holds end-to-end speedup at $0.98\times$, offering a direct empirical demonstration of Amdahl's law.
+Two practical hardware effects remain visible in the raw timings. First, because the workstation uses a mobile processor (Intel i7-1185G7) under WSL2, dynamic frequency scaling (Intel Turbo Boost) and thermal throttling during sustained multi-minute sweeps introduce run-to-run dispersion of $15\text{--}30\%$ and occasional apparent efficiencies above $100\%$ (for example, $111.9\%$ at $p=4$ in \texttt{mc\_core} weak scaling) whenever the $p=1$ baseline runs at a slightly lower sustained clock. Second, \texttt{anim\_core} isolates the serial I/O limit: parallel compute accelerates by $2.27\times$ (from $20.3\text{ ms}$ to $8.9\text{ ms}$), yet sequential CSV writing on rank~0 ($1.04\text{ s}$, over $97\%$ of total runtime) holds end-to-end speedup at $1.08 \pm 0.40\times$, providing a direct empirical confirmation of Amdahl's law.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig_mpi_scaling.pdf}
-  \caption{Experimental MPI scalability benchmarks (10 runs, $\pm 1\sigma$ error bars): (a) strong scaling and Amdahl's law fits; (b) weak scaling efficiency (Gustafson's law); (c) stacked timing breakdown of \texttt{colision\_core} into compute, MPI communication, and rank-0 I/O.}
+  \caption{Experimental MPI scalability benchmarks (15 native runs, $\pm 1\sigma$ error bars): (a) strong scaling and Amdahl's law fits; (b) weak scaling efficiency (Gustafson's law); (c) stacked timing breakdown of \texttt{colision\_core} into compute, MPI communication, and rank-0 I/O.}
   \label{fig:scaling}
 \end{figure}
 
 \begin{table}[H]
   \centering
-  \caption{Experimental strong scaling results (mean $\pm 1\sigma$ over 10 runs on Intel Core i7-1185G7, MPICH~4.3.2).}
+  \caption{Experimental strong scaling results (mean $\pm 1\sigma$ over 15 runs on Intel Core i7-1185G7, MPICH~4.3.2).}
   \label{tab:scaling}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccccc}
     \toprule
     \textbf{Kernel} & $p$ & $T_{\mathrm{mean}} \pm \sigma$ [s] & $T_{\mathrm{comp}}$ [s] & $T_{\mathrm{comm}}$ [s] & $T_{\mathrm{I/O}}$ [s] & Speedup $S(p)$ \\
     \midrule
-    \multirow{4}{*}{\texttt{colision\_core} (par)}
-      & 1 & $1.162 \pm 0.179$ & $1.156$ & $0.006$ & $0.086$ & $1.00 \pm 0.22\times$ \\
-      & 2 & $0.634 \pm 0.231$ & $0.628$ & $0.022$ & $0.079$ & $1.83 \pm 0.73\times$ \\
-      & 3 & $0.523 \pm 0.119$ & $0.515$ & $0.021$ & $0.105$ & $2.22 \pm 0.61\times$ \\
-      & 4 & $0.363 \pm 0.054$ & $0.359$ & $0.042$ & $0.066$ & $\mathbf{3.20 \pm 0.69\times}$ \\
-    \midrule
     \multirow{4}{*}{\texttt{mc\_core} ($5\times 10^7$)}
-      & 1 & $2.922 \pm 0.758$ & $2.922$ & $<0.001$ & --- & $1.00 \pm 0.37\times$ \\
-      & 2 & $1.212 \pm 0.347$ & $1.211$ & $0.023$  & --- & $2.41 \pm 0.93\times$ \\
-      & 3 & $1.464 \pm 0.364$ & $1.461$ & $0.155$  & --- & $2.00 \pm 0.72\times$ \\
-      & 4 & $1.238 \pm 0.414$ & $1.225$ & $0.250$  & --- & $2.36 \pm 1.00\times$ \\
+      & 1 & $4.882 \pm 0.568$ & $4.882$ & $<0.001$ & --- & $1.00 \pm 0.16\times$ \\
+      & 2 & $2.361 \pm 0.791$ & $2.360$ & $0.032$  & --- & $2.07 \pm 0.73\times$ \\
+      & 3 & $1.104 \pm 0.230$ & $1.103$ & $0.032$  & --- & $4.42 \pm 1.05\times$ \\
+      & 4 & $1.558 \pm 0.193$ & $1.554$ & $0.136$  & --- & $\mathbf{3.13 \pm 0.53\times}$ \\
     \midrule
-    \multirow{2}{*}{\texttt{sim\_core} ($10^5$ ev.)}
-      & 1 & $0.109 \pm 0.025$ & $0.105$ & $0.004$ & $1.588$ & $1.00 \pm 0.33\times$ \\
-      & 4 & $0.094 \pm 0.012$ & $0.068$ & $0.047$ & $1.426$ & $1.16 \pm 0.31\times$ \\
+    \multirow{4}{*}{\texttt{sim\_core} ($10^5$ ev.)}
+      & 1 & $0.187 \pm 0.068$ & $0.178$ & $0.008$ & $2.169$ & $1.00 \pm 0.51\times$ \\
+      & 2 & $0.157 \pm 0.028$ & $0.130$ & $0.037$ & $4.274$ & $1.19 \pm 0.48\times$ \\
+      & 3 & $0.106 \pm 0.025$ & $0.086$ & $0.042$ & $3.190$ & $1.77 \pm 0.77\times$ \\
+      & 4 & $0.066 \pm 0.023$ & $0.050$ & $0.029$ & $1.174$ & $\mathbf{2.82 \pm 1.43\times}$ \\
+    \midrule
+    \multirow{4}{*}{\texttt{colision\_core} (par)}
+      & 1 & $1.000 \pm 0.233$ & $0.996$ & $0.004$ & $0.056$ & $1.00 \pm 0.33\times$ \\
+      & 2 & $0.714 \pm 0.187$ & $0.708$ & $0.024$ & $0.097$ & $1.40 \pm 0.49\times$ \\
+      & 3 & $0.519 \pm 0.092$ & $0.514$ & $0.029$ & $0.105$ & $1.93 \pm 0.56\times$ \\
+      & 4 & $0.640 \pm 0.143$ & $0.629$ & $0.073$ & $0.170$ & $1.56 \pm 0.50\times$ \\
     \midrule
     \multirow{2}{*}{\texttt{anim\_core} (E2E)}
-      & 1 & $1.115 \pm 0.084$ & $0.019$ & $0.014$ & $1.082$ & $1.00 \pm 0.11\times$ \\
-      & 4 & $1.137 \pm 0.139$ & $0.005$ & $0.018$ & $1.116$ & $0.98 \pm 0.14\times$ \\
+      & 1 & $1.156 \pm 0.350$ & $0.020$ & $0.021$ & $1.115$ & $1.00 \pm 0.43\times$ \\
+      & 4 & $1.067 \pm 0.228$ & $0.009$ & $0.025$ & $1.037$ & $1.08 \pm 0.40\times$ \\
     \bottomrule
   \end{tabular}}
 \end{table}
 
 \begin{table}[H]
   \centering
-  \caption{Experimental weak scaling results (workload proportional to $p$, mean $\pm 1\sigma$ over 10 runs).}
+  \caption{Experimental weak scaling results (workload proportional to $p$, mean $\pm 1\sigma$ over 15 runs).}
   \label{tab:weak_scaling}
   \resizebox{0.92\textwidth}{!}{%
   \begin{tabular}{lccccc}
@@ -136,16 +138,16 @@ Two important practical effects appear in the raw timings. First, because the wo
     \textbf{Kernel} & $p$ & Total workload $N(p)$ & $T_{\mathrm{par}} \pm \sigma$ [s] & $T_{\mathrm{comm}}$ [s] & Weak efficiency $E_{\mathrm{weak}}$ [\%] \\
     \midrule
     \multirow{4}{*}{\texttt{mc\_core}}
-      & 1 & $2.5\times 10^7$ & $1.925 \pm 0.287$ & $<0.001$ & $100.0$ \\
-      & 2 & $5.0\times 10^7$ & $1.841 \pm 0.388$ & $0.227$  & $104.5$ \\
-      & 3 & $7.5\times 10^7$ & $1.410 \pm 0.548$ & $0.051$  & $136.5$ \\
-      & 4 & $1.0\times 10^8$ & $1.866 \pm 0.850$ & $0.223$  & $103.2$ \\
+      & 1 & $2.5\times 10^7$ & $2.457 \pm 0.344$ & $<0.001$ & $100.0$ \\
+      & 2 & $5.0\times 10^7$ & $1.811 \pm 0.480$ & $0.029$  & $135.6$ \\
+      & 3 & $7.5\times 10^7$ & $1.541 \pm 0.417$ & $0.056$  & $159.4$ \\
+      & 4 & $1.0\times 10^8$ & $2.195 \pm 0.470$ & $0.125$  & $111.9$ \\
     \midrule
     \multirow{4}{*}{\texttt{sim\_core}}
-      & 1 & $50{,}000$  & $0.071 \pm 0.020$ & $0.004$ & $100.0$ \\
-      & 2 & $100{,}000$ & $0.059 \pm 0.015$ & $0.012$ & $120.7$ \\
-      & 3 & $150{,}000$ & $0.060 \pm 0.007$ & $0.015$ & $119.4$ \\
-      & 4 & $200{,}000$ & $0.080 \pm 0.033$ & $0.030$ & $88.5$ \\
+      & 1 & $50{,}000$  & $0.049 \pm 0.019$ & $0.003$ & $100.0$ \\
+      & 2 & $100{,}000$ & $0.061 \pm 0.022$ & $0.013$ & $80.7$ \\
+      & 3 & $150{,}000$ & $0.104 \pm 0.035$ & $0.038$ & $47.1$ \\
+      & 4 & $200{,}000$ & $0.119 \pm 0.045$ & $0.045$ & $41.3$ \\
     \bottomrule
   \end{tabular}}
 \end{table}

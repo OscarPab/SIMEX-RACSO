@@ -1,0 +1,14 @@
+\section{Conclusiones y trabajo futuro}
+\label{sec:conclusiones}
+
+Se presentó \textbf{SIMEX-RACSO}, una plataforma abierta y reproducible en C++17/MPI y Python para la validación cinemática con datos públicos del experimento CMS, la simulación Monte Carlo de eventos dimuónicos y el estudio experimental de la escalabilidad paralela.
+
+Los resultados obtenidos permiten establecer cuatro conclusiones principales:
+\begin{enumerate}
+  \item \textbf{Precisión cinemática:} Incluir la masa exacta del muón ($m_\mu = 0.105658\text{ GeV}/c^2$) en la reconstrucción por cuadrimomentos elimina el sesgo sistemático negativo de la aproximación ultrarrelativista, reduciendo el error absoluto medio respecto a la columna $M$ del CMS en varios órdenes de magnitud, con un impacto especialmente visible en resonancias de baja masa.
+  \item \textbf{Validación espectroscópica:} Los ajustes estadísticos sobre los $100{,}000$ eventos de \textit{MuRun2010B} reproducen las masas de referencia del PDG para $J/\psi$, $\Upsilon(1S)$ y el bosón $Z$ dentro de las incertidumbres experimentales esperadas, y el perfil Voigtiano del generador \textit{toy Monte Carlo} captura adecuadamente el ancho natural combinado con la resolución del detector en la región del bosón $Z$.
+  \item \textbf{Escalabilidad MPI diferenciada:} Las mediciones reales con $p=1\text{--}4$ procesos confirman el comportamiento predicho por las leyes de Amdahl y Gustafson: los kernels \textit{compute-bound} (\texttt{mc\_core} y \texttt{sim\_core}) alcanzan alta eficiencia tanto en \textit{strong scaling} como en \textit{weak scaling}, mientras que el desglose temporal de \texttt{colision\_core} y \texttt{anim\_core} evidencia cuantitativamente el peso del I/O secuencial en el rango 0.
+  \item \textbf{Reproducibilidad:} La separación de los kernels C++17 en \texttt{src/cpp/}, el \texttt{Makefile} portátil y los scripts automatizados de descarga, benchmark y análisis permiten que docentes, estudiantes y árbitros reproduzcan íntegramente las cifras y figuras del artículo con un conjunto mínimo de comandos.
+\end{enumerate}
+
+Como trabajo futuro se contempla: (i) implementar lectura paralela distribuida mediante MPI-IO (\texttt{MPI\_File\_read\_at}) para eliminar el cuello de botella de I/O en \texttt{colision\_core} y \texttt{anim\_core}; (ii) extender los ajustes a múltiples sub-estados de $\Upsilon(1S,2S,3S)$ y al conjunto completo de datos CMS 2011--2012 (incluyendo análisis de $H \to ZZ^* \to 4\ell$); y (iii) medir experimentalmente el consumo energético ($\text{W}$) y la latencia de red sobre un clúster físico distribuido de nodos ARM o mini-PCs de bajo costo.

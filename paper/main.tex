@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  Paquetes estándar compatibles con TeXstudio (MiKTeX / TeX Live)
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{figures/}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape
+}
+
+% ============================================================
+%  Metadatos del artículo (formato adaptable a RMF-E / EJP)
+% ============================================================
+\title{\textbf{SIMEX-RACSO: Plataforma reproducible en C++17/MPI y Python para la validación cinemática con CMS Open Data y simulación Monte Carlo de eventos dimuónicos}}
+
+\author{
+  Oscar Pablo Morales Zúñiga$^{1,2,*}$ \quad y \quad Cristóbal Miguel García Jaimes$^{3}$ \\[6pt]
+  \small $^{1}$Facultad de Ciencias Físico Matemáticas, Benemérita Universidad Autónoma de Puebla (BUAP), Puebla, México.\\
+  \small $^{2}$Facultad de Ingenierías, Universidad Virtual del Estado de Guanajuato (UVEG), Guanajuato, México.\\
+  \small $^{3}$Universidad Hipócrates A.C., Guerrero, México.\\
+  \small $^{*}$Autor de correspondencia: \texttt{oscaripingui@gmail.com}
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/00_resumen}
+
+\input{sections/01_introduccion}
+\input{sections/02_marco_teorico}
+\input{sections/03_arquitectura}
+\input{sections/04_resultados}
+\input{sections/05_discusion_educativa}
+\input{sections/06_conclusiones}
+
+\section*{Disponibilidad de datos y código}
+El código fuente completo (kernels en C++17/MPI, aplicación de escritorio en Python/Tkinter, scripts de descarga verificada del conjunto de datos CMS Open Data, suite de benchmarks reproducibles y scripts de análisis estadístico) se encuentra disponible bajo licencia MIT en \url{https://github.com/OscarPab/SIMEX-RACSO}. El conjunto de datos experimental utilizado (\textit{MuRun2010B}, $100{,}000$ eventos dimuónicos a $\sqrt{s}=7\text{ TeV}$) es de acceso público en el portal CERN Open Data~\cite{cms_opendata_700}.
+
+\section*{Agradecimientos}
+Los autores agradecen a la Colaboración CMS y al CERN por la liberación pública de datos abiertos bajo licencia CC0, a la Facultad de Ciencias Físico Matemáticas de la BUAP, a la UVEG y a la Sociedad Mexicana de Física por el espacio de discusión en el LXIX Congreso Nacional de Física.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

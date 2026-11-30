@@ -1,0 +1,17 @@
+\section{Impacto educativo y portabilidad a hardware de bajo costo}
+\label{sec:discusion}
+
+\subsection{Valor didáctico en cursos de física moderna y computacional}
+
+SIMEX-RACSO fue diseñado para integrarse directamente en cursos de licenciatura en física, ingeniería física o física computacional como práctica guiada de laboratorio en tres etapas:
+\begin{enumerate}
+  \item \textbf{Cinemática relativista sobre datos reales:} Los estudiantes verifican empíricamente la importancia de retener la masa en reposo del muón ($m_\mu$) en la región de bajas masas ($J/\psi$, $\rho/\omega$, $\phi$) y realizan ajustes no lineales con $\chi^2/\mathrm{ndof}$ para recuperar las masas del PDG.
+  \item \textbf{Análisis de limitaciones del paralelismo:} Comparando \texttt{mc\_core} (cómputo puro) frente a \texttt{colision\_core} y \texttt{anim\_core} (dominados por I/O en disco), el alumnado observa de forma experimental las predicciones de las leyes de Amdahl y Gustafson y comprende por qué el particionado previo de datos o el uso de I/O paralelo (\texttt{MPI\_File\_read\_at}) es decisivo al escalar conjuntos de datos grandes.
+  \item \textbf{Interpretación geométrica en 3D:} La visualización interactiva en el espacio de momentos $(p_x, p_y, p_z)$ con haz de protones entrante a lo largo de $\pm\hat{z}$ y muones emergentes desde el vértice refuerza la intuición física sobre la conservación del momento transverso y el ángulo de apertura de las resonancias.
+\end{enumerate}
+
+\subsection{Portabilidad hacia clústeres de bajo costo y recomendaciones de despliegue}
+
+Dado que los cuatro kernels están escritos en C++17 estándar con llamadas MPI-3 portables (sin intrínsecos dependientes de x86), el mismo código fuente se compila sin modificaciones mediante el \texttt{Makefile} provisto tanto en estaciones multinúcleo Linux/WSL2 como en nodos ARM (por ejemplo, Raspberry Pi 3B+/4/5 o microservidores de bajo consumo) interconectados por Ethernet y SSH bajo MPICH Hydra (\texttt{mpirun -hosts ... -ppn 1}).
+
+Es importante subrayar una lección metodológica relevante para el diseño experimental: extrapolar tiempos de ejecución entre arquitecturas distintas mediante un factor escalar fijo (por ejemplo, razón de frecuencias e IPC entre x86 y ARM) no captura la latencia de red Ethernet/SSH, la contención del bus de memoria ni el \textit{throttling} térmico de placas embebidas. Por ello, en este trabajo reportamos únicamente mediciones directas sobre hardware real, dejando la caracterización energética ($\text{eventos}/\text{J}$) y de latencia de red sobre un clúster físico distribuido como extensión natural una vez desplegados los nodos físicos.

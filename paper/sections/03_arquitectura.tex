@@ -1,0 +1,26 @@
+\section{Arquitectura del sistema e implementación MPI}
+\label{sec:arquitectura}
+
+\subsection{Diseño modular de tres capas}
+
+SIMEX-RACSO separa explícitamente el cómputo de alto rendimiento de la orquestación y el análisis estadístico mediante una arquitectura en tres capas:
+\begin{enumerate}
+  \item \textbf{Kernels paralelos en C++17 + MPI (\texttt{src/cpp/}):} Cuatro ejecutables independientes compilados con \texttt{mpicxx -std=c++17 -O3 -Wall -Wextra -Wpedantic} bajo MPICH 4.3.2 (gestor de procesos Hydra)~\cite{gropp2014mpi} y gestionados por un \texttt{Makefile} portátil.
+  \item \textbf{Scripts reproducibles en modo consola (\texttt{scripts/}):} Automatizan la descarga y verificación SHA-256 del conjunto de datos CMS (\texttt{download\_cms\_data.py}), la ejecución sistemática de benchmarks \textit{strong/weak scaling} (\texttt{run\_benchmarks.py}) y los ajustes estadísticos junto con la generación de figuras vectoriales (\texttt{analyze\_physics.py}).
+  \item \textbf{Interfaz gráfica interactiva (\texttt{ClusterApp.py}):} Aplicación Python/Tkinter que orquesta ejecuciones locales (Linux nativo o Windows vía WSL2) o remotas sobre un clúster SSH/MPICH (sintaxis \texttt{mpirun -hosts ... -ppn 1 -np p}), incorpora visualización 3D en espacio de momentos y genera reportes automáticos en PDF.
+\end{enumerate}
+
+\subsection{Descripción de los cuatro kernels MPI}
+
+Todos los kernels evitan la pérdida de eventos cuando $N$ no es múltiplo de $p$ empleando particionado exacto ($n_r = \lfloor N/p \rfloor + \mathbb{I}[r < N \bmod p]$) junto con primitivas colectivas \texttt{MPI\_Scatterv}, \texttt{MPI\_Gatherv} y \texttt{MPI\_Reduce}:
+
+\begin{itemize}
+  \item \texttt{mc\_core}: Estima $I = \int_0^\pi \sin(x)\,dx$ con generadores independientes \texttt{std::mt19937\_64} sembrados determinísticamente por rango ($2026 + 1000003\,r$). Reduce tanto la suma como la suma cuadrática para reportar el valor estimado, su incertidumbre estándar $\sigma_I$ y el tiempo máximo entre rangos (\texttt{MPI\_MAX}).
+  \item \texttt{colision\_core}: En el rango 0 lee el archivo CSV de CMS Open Data con \texttt{fgets}+\texttt{strtod} y crea un caché binario \texttt{cern\_cache.dat} para acelerar ejecuciones posteriores. Distribuye los eventos filtrados con \texttt{MPI\_Scatterv}, calcula en paralelo tanto $m_{\mathrm{exacta}}$ (Ec.~\ref{eq:masa_exacta}) como $m_{\mathrm{ultra}}$ (Ec.~\ref{eq:masa_ultra}), y agrega los histogramas y momentos de residuales con \texttt{MPI\_Reduce}. Cronometra de forma separada las fases de I/O, comunicación MPI y cómputo.
+  \item \texttt{anim\_core}: Reutiliza \texttt{cern\_cache.dat}, distribuye los eventos con \texttt{MPI\_Scatterv}, calcula la masa exacta y reúne los resultados con \texttt{MPI\_Gatherv} para alimentar la reconstrucción 3D.
+  \item \texttt{sim\_core}: Genera eventos sintéticos en paralelo (sin lectura inicial de archivo) bajo perfil Gaussiano o Voigtiano, registrando la tasa de aceptación cinemática ($\text{eventos generados} / \text{intentos totales}$) y recolectando las muestras en el rango 0 mediante \texttt{MPI\_Gatherv}.
+\end{itemize}
+
+\subsection{Entorno experimental}
+
+Con el fin de garantizar mediciones estrictamente reales y reproducibles (sin factores de escalado sintéticos), todos los experimentos de rendimiento reportados en la Sección~\ref{sec:resultados} se ejecutaron directamente sobre una estación de trabajo x86\_64 (Intel Core i7-1185G7 @ 3.00~GHz, 4 núcleos físicos / 8 hilos lógicos, Ubuntu sobre WSL2, \texttt{g++} 15.2.0 y MPICH Hydra 4.3.2), variando el número de procesos MPI en $p \in \{1, 2, 3, 4\}$ (un proceso por núcleo físico) y promediando $10$ repeticiones independientes por configuración para reportar media y desviación estándar ($\pm 1\sigma$). La portabilidad del código hacia nodos ARM (como Raspberry Pi) se discute en la Sección~\ref{sec:discusion}.

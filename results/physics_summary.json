@@ -1,0 +1,78 @@
+{
+  "kinematic_validation": {
+    "n_valid": 100000,
+    "exact_mean_diff_gev": 1.2717565903841432e-09,
+    "exact_std_diff_gev": 3.217380271941081e-05,
+    "exact_mae_gev": 2.090987014772784e-05,
+    "ultra_mean_diff_gev": -0.006044574949529512,
+    "ultra_std_diff_gev": 0.006153427752257758,
+    "ultra_mae_gev": 0.006044605385734625,
+    "ks_exact_stat": 5.000000000002225e-05,
+    "ks_exact_pval": 1.0,
+    "ks_ultra_stat": 0.009489999999999998,
+    "ks_ultra_pval": 0.00024375915861794034
+  },
+  "resonance_fits": {
+    "J/psi": {
+      "n_window": 13682,
+      "m_pdg_gev": 3.0969,
+      "m_fit_gev": 3.092693721236278,
+      "m_err_gev": 0.00047636726838273075,
+      "sigma_fit_gev": 0.032945938112041606,
+      "sigma_err_gev": 0.00043968224069569894,
+      "gamma_fwhm_gev": 0.0,
+      "chi2": 104.73784314094078,
+      "ndof": 45,
+      "chi2_ndof": 2.3275076253542397,
+      "rel_diff_pdg_pct": -0.13582223396694307
+    },
+    "Upsilon": {
+      "n_window": 5551,
+      "m_pdg_gev": 9.4603,
+      "m_fit_gev": 9.445861567440298,
+      "m_err_gev": 0.004912685357561553,
+      "sigma_fit_gev": 0.08984395416962314,
+      "sigma_err_gev": 0.005210633785259051,
+      "gamma_fwhm_gev": 0.0,
+      "chi2": 29.84974075880251,
+      "ndof": 37,
+      "chi2_ndof": 0.8067497502379057,
+      "rel_diff_pdg_pct": -0.15262129699588817
+    },
+    "Z": {
+      "n_window": 413,
+      "m_pdg_gev": 91.1876,
+      "m_fit_gev": 91.16462356305533,
+      "m_err_gev": 0.1912884554837356,
+      "sigma_fit_gev": 1.7986728079389818,
+      "sigma_err_gev": 0.7191051645680311,
+      "gamma_fwhm_gev": 1.000000000000271,
+      "chi2": 51.55030108692448,
+      "ndof": 38,
+      "chi2_ndof": 1.356586870708539,
+      "rel_diff_pdg_pct": -0.025196887454735188
+    }
+  },
+  "mc_comparison": {
+    "n_cms_z": 500,
+    "n_sim_z": 196607
+  },
+  "mpi_scaling": {
+    "amdahl_f": {
+      "mc_core": 0.7980177777521933,
+      "sim_core": 3.084502702795013e-10,
+      "colision_core_par": 0.8962559341055806,
+      "colision_core_e2e": 0.843905335560448
+    },
+    "weak_eff_p4_pct": {
+      "mc_core": 103.1707966974048,
+      "sim_core": 88.5136621393393
+    }
+  },
+  "event_3d": {
+    "event_idx": 12696,
+    "m_gev": 91.59688649555795,
+    "pt1": 53.9165,
+    "pt2": 38.9891
+  }
+}

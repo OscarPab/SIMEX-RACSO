@@ -272,96 +272,82 @@ El resultado queda en `dist\SIMEX-RACSO.exe`.
 
 ```text
 SIMEX-RACSO/
-├── ClusterApp.py              # Código principal (interfaz + lógica)
-├── installer.iss              # Script de Inno Setup para el instalador
+├── src/cpp/                   # Kernels paralelos C++17 + MPI (fuente principal)
+│   ├── mc_core.cpp            # Integración Monte Carlo pura (MPI_Reduce + incertidumbre)
+│   ├── colision_core.cpp      # Validación CMS (fórmula exacta m_mu vs ultrarrelativista, MPI_Scatterv)
+│   ├── anim_core.cpp          # Precomputación 3D con caché binario y MPI_Scatterv/Gatherv
+│   └── sim_core.cpp           # Toy Monte Carlo (perfiles Gaussiano y Voigtiano, MPI_Gatherv)
+├── scripts/                   # Flujo reproducible por consola (headless)
+│   ├── download_cms_data.py   # Descarga oficial y verificación SHA-256 de CMS Open Data (Record 700)
+│   ├── run_benchmarks.py      # Suite de strong y weak scaling MPI (media ± σ, I/O vs comm vs cómputo)
+│   └── analyze_physics.py     # Ajustes estadísticos (J/ψ, Υ, Z vs PDG) y figuras vectoriales PDF/PNG
+├── paper/                     # Manuscrito modular en LaTeX (listo para TeXstudio)
+│   ├── main.tex               # Archivo principal
+│   ├── references.bib         # Bibliografía BibTeX
+│   ├── sections/              # Secciones separadas (00_resumen.tex ... 06_conclusiones.tex)
+│   └── figures/               # Figuras vectoriales PDF y PNG generadas desde los datos reales
+├── results/                   # Resultados crudos y resúmenes reproducibles
+│   ├── benchmarks/            # CSVs de strong/weak scaling
+│   └── physics_summary.json   # Métricas estadísticas y ajustes de resonancias
+├── ClusterApp.py              # Interfaz gráfica de escritorio (Python/Tkinter + 3D + PDF)
+├── Makefile                   # Compilación portátil C++17 (-std=c++17 -O3 -Wall -Wextra)
+├── installer.iss              # Script de Inno Setup para el instalador Windows
 ├── requirements.txt           # Dependencias de Python
 ├── LICENSE.txt                # Licencia MIT
-├── README.md                  # Este archivo
-├── dist/                      # Binarios compilados (mc_core, sim_core, etc.)
-│   ├── mc_core
-│   ├── colision_core
-│   ├── anim_core
-│   ├── sim_core
-│   ├── datos_cern.csv
-│   ├── simulacion_eventos.csv
-│   └── SIMEX-RACSO.exe
-└── otros/                     # Recursos empaquetados
-    ├── Logo_SIMEX-RACSO.ico
-    ├── logo_buap.jpeg
-    ├── uveg_logo.jpg
-    └── SMF-Horizontal.png
+└── otros/                     # Recursos gráficos empaquetados
 ```
 
 ---
 
-## Rendimiento y benchmarks
+## Reproducción rápida desde consola (Linux / WSL2 / Raspberry Pi)
 
-> **Nota metodológica.** El clúster de 4 nodos Raspberry Pi 3B+ fue
-> **simulado computacionalmente** en una estación de trabajo con
-> procesador Intel Core i7-1185G7 (4 núcleos físicos @ 3.0 GHz, 16 GB RAM,
-> WSL2 Ubuntu 26.04). Cada nodo del clúster se emuló como un proceso MPI
-> independiente lanzado con **MPICH 4.3.2** (Hydra process manager).
-> Los tiempos etiquetados como **"PC"** son mediciones directas
-> promediadas sobre 10 repeticiones. Los tiempos etiquetados como
-> **"RPi 3B+"** se obtuvieron aplicando un factor de escalado de **5.4×**,
-> calculado a partir de la razón de frecuencias (3.0 GHz / 1.4 GHz = 2.14×)
-> y de la diferencia de IPC entre Willow Cove y Cortex-A53 (~2.5×).
+```bash
+# 1. Compilar los 4 kernels C++17 + MPI
+make
 
-### Kernel `mc_core` — Monte Carlo puro (compute-bound)
+# 2. Descargar y verificar el dataset CMS Open Data (Record 700, 100,000 eventos)
+python scripts/download_cms_data.py
 
-| Nodos | T PC (s) | T RPi 3B+ (s) | Speedup | Eficiencia |
-|:---:|---:|---:|:---:|:---:|
-| 1 | 1.952 | 10.539 | 1.00× | 100.0% |
-| 2 | 1.034 | 5.585  | 1.89× | 94.3% |
-| 3 | 0.817 | 4.412  | 2.39× | 79.6% |
-| 4 | 0.651 | 3.518  | **3.00×** | 74.9% |
+# 3. Ejecutar suite de benchmarks MPI (strong y weak scaling)
+python scripts/run_benchmarks.py --procs 1 2 3 4 --reps 10
 
-Fracción paralela: **f = 0.89** (solo ~11% serial).
-
-### Kernel `sim_core` — Simulación cinemática (compute-bound)
-
-| Nodos | T PC (s) | T RPi 3B+ (s) | Speedup | Eficiencia |
-|:---:|---:|---:|:---:|:---:|
-| 1 | 0.0431 | 0.2328 | 1.00× | 100.0% |
-| 2 | 0.0261 | 0.1409 | 1.65× | 82.6% |
-| 3 | 0.0218 | 0.1178 | 1.98× | 65.9% |
-| 4 | 0.0170 | 0.0916 | **2.54×** | 63.6% |
-
-Fracción paralela: **f = 0.81**.
-
-### Kernel `colision_core` — Validación CMS (I/O-bound)
-
-| Nodos | T PC (s) | T RPi 3B+ (s) | Speedup | Eficiencia |
-|:---:|---:|---:|:---:|:---:|
-| 1 | 0.0308 | 0.1664 | 1.00× | 100.0% |
-| 2 | 0.0185 | 0.1001 | 1.66× | 83.1% |
-| 3 | 0.0228 | 0.1233 | 1.35× | 45.0% |
-| 4 | 0.0231 | 0.1248 | **1.33×** | 33.3% |
-
-Fracción paralela: **f = 0.33**. El cuello de botella es la lectura secuencial del CSV (14 MB) realizada por el rank 0.
-
-### Kernel `anim_core` — Precomputación 3D (I/O-bound)
-
-| Nodos | T PC (s) | T RPi 3B+ (s) | Speedup | Eficiencia |
-|:---:|---:|---:|:---:|:---:|
-| 1 | 0.0082 | 0.0442 | 1.00× | 100.0% |
-| 2 | 0.0057 | 0.0305 | 1.45× | 72.4% |
-| 3 | 0.0077 | 0.0418 | 1.06× | 35.3% |
-| 4 | 0.0077 | 0.0414 | **1.07×** | 26.6% |
-
-Fracción paralela: **f = 0.09**. Prácticamente secuencial por el I/O del CSV.
-
-### Interpretación con la Ley de Amdahl
-
-Ajustando `S(p) = 1/[(1−f) + f/p]`, los resultados confirman empíricamente que los kernels **compute-bound** escalan casi linealmente, mientras que los **I/O-bound** quedan atrapados por la fracción secuencial del algoritmo:
-
-```text
-Kernel          Fracción serial (s)   Fracción paralela (f)
-mc_core               0.11                 0.89
-sim_core              0.19                 0.81
-colision_core         0.67                 0.33
-anim_core             0.91                 0.09
+# 4. Ejecutar validación física, ajustes de resonancias y generar figuras vectoriales
+python scripts/analyze_physics.py
 ```
+
+---
+
+## Rendimiento y validación científica (mediciones reales)
+
+> **Entorno verificado:** Intel Core i7-1185G7 @ 3.00 GHz (4 núcleos físicos), Ubuntu sobre WSL2, `g++ 15.2.0` (`-std=c++17 -O3`), MPICH Hydra 4.3.2, 10 repeticiones por configuración (media $\pm 1\sigma$). Los tiempos de cómputo, comunicación MPI e I/O se miden por separado.
+
+### 1. Validación cinemática CMS Open Data (*MuRun2010B*, $N = 100{,}000$)
+
+| Formulación | $\langle \Delta m \rangle$ [GeV] | MAE [GeV] | Prueba KS ($p$-valor) |
+| :--- | :---: | :---: | :---: |
+| **Exacta ($m_\mu = 0.105658\text{ GeV}$)** | $+1.27\times 10^{-9}$ | **$2.09\times 10^{-5}$** | $5.0\times 10^{-5}$ (**$1.000$**) |
+| Ultrarrelativista ($m_\mu = 0$) | $-6.04\times 10^{-3}$ | $6.04\times 10^{-3}$ | $9.5\times 10^{-3}$ ($2.4\times 10^{-4}$) |
+
+### 2. Ajustes de resonancias vs. PDG 2024
+
+| Resonancia | $m_{\text{PDG}}$ [GeV] | $m_{\text{fit}} \pm \delta m$ [GeV] | $\sigma_{\text{fit}}$ [GeV] | $\chi^2/\text{ndof}$ | $\Delta_{\text{PDG}}$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **$J/\psi$** | 3.0969 | $3.0927 \pm 0.0005$ | $0.0329$ | 2.33 | $-0.14\%$ |
+| **$\Upsilon(1S)$** | 9.4603 | $9.4459 \pm 0.0049$ | $0.0898$ | 0.81 | $-0.15\%$ |
+| **Bosón $Z$** | 91.1876 | $91.16 \pm 0.19$ | $1.80$ | 1.36 | **$-0.025\%$** |
+
+### 3. Escalabilidad paralela MPI (*strong scaling*, $p = 1\text{--}4$)
+
+| Kernel | $p=1$ [s] | $p=4$ [s] | Speedup $S(4)$ | $f_{\text{Amdahl}}$ | Perfil dominante |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `colision_core` (fase paralela, 50 reps) | $1.162 \pm 0.179$ | $0.363 \pm 0.054$ | **$3.20 \pm 0.69\times$** | $0.90$ | Compute-bound |
+| `colision_core` (End-to-End con caché) | $1.248 \pm 0.205$ | $0.430 \pm 0.057$ | **$2.90 \pm 0.61\times$** | $0.84$ | Compute + I/O caché |
+| `mc_core` ($N = 5\times 10^7$) | $2.922 \pm 0.758$ | $1.238 \pm 0.414$ | $2.36 \pm 1.00\times$ | $0.80$ | Compute-bound (weak eff. $\sim 100\%$) |
+| `anim_core` (End-to-End) | $1.115 \pm 0.084$ | $1.137 \pm 0.139$ | $0.98 \pm 0.14\times$ | $<0.05$ | I/O-bound ($>97\%$ escritura CSV) |
+
+![Espectro CMS y residuales](paper/figures/fig_cms_spectrum_residuals.png)
+![Ajustes de resonancias](paper/figures/fig_resonance_fits.png)
+![Escalabilidad MPI](paper/figures/fig_mpi_scaling.png)
 
 ---
 

@@ -726,7 +726,14 @@ class ClusterControlApp:
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self.ruta_windows = carpeta_datos()
-        self.ruta_wsl = self.ruta_windows.replace("\\", "/").replace("C:", "/mnt/c")
+        self.es_windows = sys.platform.startswith("win")
+        if self.es_windows:
+            p_norm = self.ruta_windows.replace("\\", "/")
+            m_drv = re.match(r"^([A-Za-z]):/(.*)$", p_norm)
+            self.ruta_wsl = (f"/mnt/{m_drv.group(1).lower()}/{m_drv.group(2)}"
+                             if m_drv else p_norm)
+        else:
+            self.ruta_wsl = self.ruta_windows
         self.ruta_otros = ruta_recurso("otros")
 
         self.hilos_locales = os.cpu_count() or 1
@@ -1098,10 +1105,21 @@ class ClusterControlApp:
                   file=sys.stderr)
 
     def log(self, consola, mensaje):
-        consola.config(state="normal")
-        consola.insert("end", mensaje + "\n")
-        consola.see("end")
-        consola.config(state="disabled")
+        def _escribir():
+            try:
+                consola.config(state="normal")
+                consola.insert("end", mensaje + "\n")
+                consola.see("end")
+                consola.config(state="disabled")
+            except TclError:
+                pass
+        if threading.current_thread() is threading.main_thread():
+            _escribir()
+        else:
+            try:
+                self.root.after(0, _escribir)
+            except TclError:
+                pass
 
     def _avisar_ocupado(self, consola):
         self.log(consola, "")
@@ -2627,7 +2645,15 @@ class ClusterControlApp:
         pt2, eta2, phi2 = float(ev[3]), float(ev[4]), float(ev[5])
         M_target = float(ev[6])
 
-        m2 = 2.0 * pt1 * pt2 * (np.cosh(eta1 - eta2) - np.cos(phi1 - phi2))
+        m_mu = 0.1056583755
+        p1_vec = np.array([pt1 * np.cos(phi1), pt1 * np.sin(phi1),
+                           pt1 * np.sinh(eta1)])
+        p2_vec = np.array([pt2 * np.cos(phi2), pt2 * np.sin(phi2),
+                           pt2 * np.sinh(eta2)])
+        e1 = float(np.sqrt(np.dot(p1_vec, p1_vec) + m_mu * m_mu))
+        e2 = float(np.sqrt(np.dot(p2_vec, p2_vec) + m_mu * m_mu))
+        ptot = p1_vec + p2_vec
+        m2 = (e1 + e2) ** 2 - float(np.dot(ptot, ptot))
         m_calc = float(np.sqrt(m2)) if m2 > 0 else 0.0
 
         self.lbl_evento_masa_sim.config(
@@ -2638,66 +2664,56 @@ class ClusterControlApp:
         self.lbl_evento_muon2_sim.config(
             text=f"Muón 2: pT={pt2:.2f}, eta={eta2:.2f}, phi={phi2:.2f}")
 
-        def unit(eta, phi):
-            v = np.array([np.cos(phi), np.sin(phi), np.sinh(eta)])
-            return v / (np.linalg.norm(v) + 1e-12)
+        R = max(float(np.max(np.abs(p1_vec))),
+                float(np.max(np.abs(p2_vec))), 10.0) * 1.15
 
-        u1 = unit(eta1, phi1)
-        u2 = unit(eta2, phi2)
-        R = max(pt1, pt2) * 1.5
+        # Haz de protones entrantes a lo largo del eje z (+-z)
+        ax.plot([0, 0], [0, 0], [-R, R], color='#607d8b', ls='--',
+                lw=1.2, alpha=0.5, label="Eje del haz (protones p+p)")
 
         if t_anim < 0.45:
             f = 1.0 - (t_anim / 0.45)
-            p1 = -u1 * R * f
-            p2 = -u2 * R * f
-            r_muon, r_res = 400, 0
+            z_p = R * f
+            ax.scatter([0, 0], [0, 0], [z_p, -z_p], color='#455a64', s=180,
+                       edgecolors='#263238', linewidths=1.5, depthshade=False,
+                       label="Protones entrantes")
+            ax.scatter([0], [0], [0], color='#ffca28', s=100,
+                       edgecolors='#a67c00', linewidths=1.5, depthshade=False)
+            fase = "Colisión p+p"
         elif t_anim < 0.55:
-            p1 = p2 = np.array([0.0, 0.0, 0.0])
-            r_muon, r_res = 400, 400
-        else:
-            t_exp = (t_anim - 0.55) / 0.45
-            p1 = u1 * R * t_exp
-            p2 = u2 * R * t_exp
-            r_muon = 400
-            r_res = int(400 + 900 * (1.0 - t_exp))
-
-        ax.scatter([p1[0]], [p1[1]], [p1[2]], color='#e53935', s=r_muon,
-                   edgecolors='#7f1010', linewidths=2, depthshade=False,
-                   label=f"Muón 1 (pT={pt1:.1f} GeV)")
-        ax.scatter([p2[0]], [p2[1]], [p2[2]], color='#1e88e5', s=r_muon,
-                   edgecolors='#0d47a1', linewidths=2, depthshade=False,
-                   label=f"Muón 2 (pT={pt2:.1f} GeV)")
-
-        ax.plot([p1[0], 0], [p1[1], 0], [p1[2], 0],
-                color='#e53935', lw=1.4, alpha=0.35)
-        ax.plot([p2[0], 0], [p2[1], 0], [p2[2], 0],
-                color='#1e88e5', lw=1.4, alpha=0.35)
-
-        if t_anim >= 0.45:
-            ax.scatter([0], [0], [0], color='#ffca28', s=r_res,
+            ax.scatter([0], [0], [0], color='#ffca28', s=450,
                        edgecolors='#a67c00', linewidths=3, depthshade=False,
                        zorder=20,
                        label=f"Resonancia simulada (m={M_target:.2f} GeV)")
+            fase = "Producción de resonancia"
         else:
-            ax.scatter([0], [0], [0], color='#ffca28', s=150,
-                       edgecolors='#a67c00', linewidths=2,
-                       depthshade=False, zorder=10)
+            t_exp = (t_anim - 0.55) / 0.45
+            p1 = p1_vec * t_exp
+            p2 = p2_vec * t_exp
+            r_res = int(350 * (1.0 - 0.7 * t_exp))
+            ax.scatter([0], [0], [0], color='#ffca28', s=r_res,
+                       edgecolors='#a67c00', linewidths=2, depthshade=False,
+                       zorder=20,
+                       label=f"Vértice (m={M_target:.2f} GeV)")
+            ax.scatter([p1[0]], [p1[1]], [p1[2]], color='#e53935', s=260,
+                       edgecolors='#7f1010', linewidths=2, depthshade=False,
+                       label=f"Muón 1 (pT={pt1:.1f} GeV/c)")
+            ax.scatter([p2[0]], [p2[1]], [p2[2]], color='#1e88e5', s=260,
+                       edgecolors='#0d47a1', linewidths=2, depthshade=False,
+                       label=f"Muón 2 (pT={pt2:.1f} GeV/c)")
+            ax.plot([0, p1[0]], [0, p1[1]], [0, p1[2]],
+                    color='#e53935', lw=1.8, alpha=0.65)
+            ax.plot([0, p2[0]], [0, p2[1]], [0, p2[2]],
+                    color='#1e88e5', lw=1.8, alpha=0.65)
+            fase = "Decaimiento en muones"
 
-        ax.set_xlabel("x [GeV]")
-        ax.set_ylabel("y [GeV]")
-        ax.set_zlabel("z [GeV]")
+        ax.set_xlabel("px [GeV/c]")
+        ax.set_ylabel("py [GeV/c]")
+        ax.set_zlabel("pz [GeV/c]")
         ax.set_xlim(-R, R)
         ax.set_ylim(-R, R)
         ax.set_zlim(-R, R)
 
-        if t_anim < 0.45:
-            fase = "Aproximación"
-        elif t_anim < 0.55:
-            fase = "Colisión"
-        elif t_anim < 0.75:
-            fase = "Expansión"
-        else:
-            fase = "Decaimiento"
         ax.set_title(f"Evento sim #{idx}  ·  {fase}  ·  "
                      f"m_target = {M_target:.2f} GeV",
                      fontsize=11, pad=12)
@@ -2978,65 +2994,57 @@ class ClusterControlApp:
         self.lbl_evento_muon2.config(
             text=f"Muón 2: pT={pt2:.2f}, eta={eta2:.2f}, phi={phi2:.2f}")
 
-        def unit(eta, phi):
-            v = np.array([np.cos(phi), np.sin(phi), np.sinh(eta)])
-            return v / (np.linalg.norm(v) + 1e-12)
+        p1_vec = np.array([pt1 * np.cos(phi1), pt1 * np.sin(phi1),
+                           pt1 * np.sinh(eta1)])
+        p2_vec = np.array([pt2 * np.cos(phi2), pt2 * np.sin(phi2),
+                           pt2 * np.sinh(eta2)])
+        R = max(float(np.max(np.abs(p1_vec))),
+                float(np.max(np.abs(p2_vec))), 10.0) * 1.15
 
-        u1 = unit(eta1, phi1)
-        u2 = unit(eta2, phi2)
-        R = max(pt1, pt2) * 1.5
+        ax.plot([0, 0], [0, 0], [-R, R], color='#607d8b', ls='--',
+                lw=1.2, alpha=0.5, label="Eje del haz (protones p+p)")
 
         if t_anim < 0.45:
             f = 1.0 - (t_anim / 0.45)
-            p1 = -u1 * R * f
-            p2 = -u2 * R * f
-            r_muon, r_res = 400, 0
+            z_p = R * f
+            ax.scatter([0, 0], [0, 0], [z_p, -z_p], color='#455a64', s=180,
+                       edgecolors='#263238', linewidths=1.5, depthshade=False,
+                       label="Protones entrantes")
+            ax.scatter([0], [0], [0], color='#ffca28', s=100,
+                       edgecolors='#a67c00', linewidths=1.5, depthshade=False)
+            fase = "Colisión p+p"
         elif t_anim < 0.55:
-            p1 = p2 = np.array([0.0, 0.0, 0.0])
-            r_muon, r_res = 400, 400
-        else:
-            t_exp = (t_anim - 0.55) / 0.45
-            p1 = u1 * R * t_exp
-            p2 = u2 * R * t_exp
-            r_muon = 400
-            r_res = int(400 + 900 * (1.0 - t_exp))
-
-        ax.scatter([p1[0]], [p1[1]], [p1[2]], color='#e53935', s=r_muon,
-                   edgecolors='#7f1010', linewidths=2, depthshade=False,
-                   label=f"Muón 1 (pT={pt1:.1f} GeV)")
-        ax.scatter([p2[0]], [p2[1]], [p2[2]], color='#1e88e5', s=r_muon,
-                   edgecolors='#0d47a1', linewidths=2, depthshade=False,
-                   label=f"Muón 2 (pT={pt2:.1f} GeV)")
-
-        ax.plot([p1[0], 0], [p1[1], 0], [p1[2], 0],
-                color='#e53935', lw=1.4, alpha=0.35)
-        ax.plot([p2[0], 0], [p2[1], 0], [p2[2], 0],
-                color='#1e88e5', lw=1.4, alpha=0.35)
-
-        if t_anim >= 0.45:
-            ax.scatter([0], [0], [0], color='#ffca28', s=r_res,
+            ax.scatter([0], [0], [0], color='#ffca28', s=450,
                        edgecolors='#a67c00', linewidths=3, depthshade=False,
                        zorder=20, label=f"Resonancia (m={M:.2f} GeV)")
+            fase = "Producción de resonancia"
         else:
-            ax.scatter([0], [0], [0], color='#ffca28', s=150,
-                       edgecolors='#a67c00', linewidths=2,
-                       depthshade=False, zorder=10)
+            t_exp = (t_anim - 0.55) / 0.45
+            p1 = p1_vec * t_exp
+            p2 = p2_vec * t_exp
+            r_res = int(350 * (1.0 - 0.7 * t_exp))
+            ax.scatter([0], [0], [0], color='#ffca28', s=r_res,
+                       edgecolors='#a67c00', linewidths=2, depthshade=False,
+                       zorder=20, label=f"Vértice (m={M:.2f} GeV)")
+            ax.scatter([p1[0]], [p1[1]], [p1[2]], color='#e53935', s=260,
+                       edgecolors='#7f1010', linewidths=2, depthshade=False,
+                       label=f"Muón 1 (pT={pt1:.1f} GeV/c)")
+            ax.scatter([p2[0]], [p2[1]], [p2[2]], color='#1e88e5', s=260,
+                       edgecolors='#0d47a1', linewidths=2, depthshade=False,
+                       label=f"Muón 2 (pT={pt2:.1f} GeV/c)")
+            ax.plot([0, p1[0]], [0, p1[1]], [0, p1[2]],
+                    color='#e53935', lw=1.8, alpha=0.65)
+            ax.plot([0, p2[0]], [0, p2[1]], [0, p2[2]],
+                    color='#1e88e5', lw=1.8, alpha=0.65)
+            fase = "Decaimiento en muones"
 
-        ax.set_xlabel("x [GeV]")
-        ax.set_ylabel("y [GeV]")
-        ax.set_zlabel("z [GeV]")
+        ax.set_xlabel("px [GeV/c]")
+        ax.set_ylabel("py [GeV/c]")
+        ax.set_zlabel("pz [GeV/c]")
         ax.set_xlim(-R, R)
         ax.set_ylim(-R, R)
         ax.set_zlim(-R, R)
 
-        if t_anim < 0.45:
-            fase = "Aproximación"
-        elif t_anim < 0.55:
-            fase = "Colisión"
-        elif t_anim < 0.75:
-            fase = "Expansión"
-        else:
-            fase = "Decaimiento"
         ax.set_title(f"Evento #{idx}  ·  {fase}  ·  "
                      f"m(mu mu) = {M:.2f} GeV",
                      fontsize=11, pad=12)
@@ -3276,9 +3284,11 @@ class ClusterControlApp:
         master = self.rpi_hosts[0]
         user = self.rpi_user.get()
         ruta = self.rpi_path.get()
-        interno = (f"cd '{ruta}' && mpirun --host {hosts} "
-                   f"--map-by node -np {n} ./{exe}")
-        return ['wsl', 'ssh',
+        # Sintaxis nativa de MPICH Hydra (-hosts ... -ppn 1)
+        interno = (f"cd '{ruta}' && mpirun -hosts {hosts} "
+                   f"-ppn 1 -np {n} ./{exe}")
+        prefijo = ['wsl', 'ssh'] if self.es_windows else ['ssh']
+        return prefijo + [
                 '-o', 'StrictHostKeyChecking=no',
                 '-o', 'BatchMode=yes',
                 '-o', 'ConnectTimeout=10',
@@ -4018,18 +4028,13 @@ class ClusterControlApp:
     # ============================================================
     def compilar_binarios(self):
         def tarea():
-            with open(os.path.join(self.ruta_windows, "mc_core.cpp"),
-                      "w") as f:
-                f.write(CPP_SIMULADOR)
-            with open(os.path.join(self.ruta_windows,
-                                    "colision_core.cpp"), "w") as f:
-                f.write(CPP_COLISION)
-            with open(os.path.join(self.ruta_windows, "anim_core.cpp"),
-                      "w") as f:
-                f.write(CPP_ANIMACION)
-            with open(os.path.join(self.ruta_windows, "sim_core.cpp"),
-                      "w") as f:
-                f.write(CPP_SIMULACION)
+            src_dir = os.path.join(self.ruta_windows, "src", "cpp")
+            fallbacks = {
+                "mc_core.cpp": CPP_SIMULADOR,
+                "colision_core.cpp": CPP_COLISION,
+                "anim_core.cpp": CPP_ANIMACION,
+                "sim_core.cpp": CPP_SIMULACION,
+            }
 
             tareas = [
                 ("mc_core.cpp",       "mc_core",
@@ -4043,9 +4048,22 @@ class ClusterControlApp:
             ]
 
             for src, dst, nombre, consola in tareas:
-                self.log(consola, f"Compilando {nombre}...")
-                cmd = (f"wsl bash -c \"cd '{self.ruta_wsl}' && "
-                       f"mpicxx {src} -o {dst} -O3\"")
+                src_ext = os.path.join(src_dir, src)
+                if os.path.exists(src_ext):
+                    rel_src = f"src/cpp/{src}"
+                else:
+                    with open(os.path.join(self.ruta_windows, src), "w",
+                              encoding="utf-8") as f:
+                        f.write(fallbacks[src])
+                    rel_src = src
+
+                self.log(consola, f"Compilando {nombre} (C++17)...")
+                if self.es_windows:
+                    cmd = (f"wsl bash -c \"cd '{self.ruta_wsl}' && "
+                           f"mpicxx -std=c++17 -O3 -Wall {rel_src} -o {dst}\"")
+                else:
+                    cmd = (f"bash -c \"cd '{self.ruta_wsl}' && "
+                           f"mpicxx -std=c++17 -O3 -Wall {rel_src} -o {dst}\"")
                 rc, _, err = self._ejecutar_proceso(cmd, timeout=120)
                 if rc == 0:
                     self.log(consola, f"{nombre} listo.")
@@ -4071,9 +4089,14 @@ class ClusterControlApp:
                     self.log(c, f"Error ejecutando arp -a: {err}")
                 return
 
+            ouis_rpi = ("b8-27-eb", "dc-a6-32", "e4-5f-01",
+                        "28-cd-c1", "d8-3a-dd", "2c-cf-67",
+                        "b8:27:eb", "dc:a6:32", "e4:5f:01",
+                        "28:cd:c1", "d8:3a:dd", "2c:cf:67")
             hosts = []
             for l in out.splitlines():
-                if "b8-27-eb" in l or "dc-a6-32" in l:
+                l_low = l.lower()
+                if any(oui in l_low for oui in ouis_rpi):
                     m = re.search(r"(\d{1,3}(?:\.\d{1,3}){3})", l)
                     if m:
                         hosts.append(m.group(1))
@@ -4150,12 +4173,17 @@ class ClusterControlApp:
             messagebox.showwarning("Sin selección",
                 "Marca al menos una sección para el PDF.")
             return
+        temps = []
+        def _reg(path):
+            if path:
+                temps.append(path)
+            return path
         try:
             pdf = FPDF()
             pdf.set_auto_page_break(auto=True, margin=15)
             pdf.add_page()
 
-            logo = self._logo_png()
+            logo = _reg(self._logo_png())
             if logo:
                 pdf.image(logo, x=90, y=10, w=30)
                 pdf.ln(35)
@@ -4189,39 +4217,39 @@ class ClusterControlApp:
                 self._pdf_seccion(pdf, "1. Hilos Local (Monte Carlo)",
                                   self.hilos_mc, self.tiempos_mc,
                                   tabla=sel["mc_pc"][0],
-                                  grafica=(self._grafica_temp(self.panel_mc_pc)
+                                  grafica=(_reg(self._grafica_temp(self.panel_mc_pc))
                                            if sel["mc_pc"][1] else None))
             if any(sel["col_pc"]):
                 self._pdf_seccion(pdf, "2. Validación cinemática (Local)",
                                   self.hilos_col, self.tiempos_col,
                                   tabla=sel["col_pc"][0],
-                                  grafica=(self._grafica_temp(self.panel_col_pc)
+                                  grafica=(_reg(self._grafica_temp(self.panel_col_pc))
                                            if sel["col_pc"][1] else None))
             if any(sel["mc_rpi"]):
                 self._pdf_seccion(pdf, "3. Hilos Raspberry Pi",
                                   self.hilos_rpi_mc, self.tiempos_rpi_mc,
                                   tabla=sel["mc_rpi"][0],
-                                  grafica=(self._grafica_temp(self.panel_mc_rpi)
+                                  grafica=(_reg(self._grafica_temp(self.panel_mc_rpi))
                                            if sel["mc_rpi"][1] else None))
             if any(sel["col_rpi"]):
                 self._pdf_seccion(pdf,
                                   "4. Validación cinemática (Clúster RPi)",
                                   self.hilos_rpi_col, self.tiempos_rpi_col,
                                   tabla=sel["col_rpi"][0],
-                                  grafica=(self._grafica_temp(self.panel_col_rpi)
+                                  grafica=(_reg(self._grafica_temp(self.panel_col_rpi))
                                            if sel["col_rpi"][1] else None))
             if any(sel["sim_pc"]):
                 self._pdf_seccion(pdf, "5. Simulación Monte Carlo Local",
                                   self.hilos_sim, self.tiempos_sim,
                                   tabla=sel["sim_pc"][0],
-                                  grafica=(self._grafica_temp(self.panel_sim_pc)
+                                  grafica=(_reg(self._grafica_temp(self.panel_sim_pc))
                                            if sel["sim_pc"][1] else None))
             if any(sel["sim_rpi"]):
                 self._pdf_seccion(pdf,
                                   "6. Simulación Monte Carlo (Clúster RPi)",
                                   self.hilos_rpi_sim, self.tiempos_rpi_sim,
                                   tabla=sel["sim_rpi"][0],
-                                  grafica=(self._grafica_temp(self.panel_sim_rpi)
+                                  grafica=(_reg(self._grafica_temp(self.panel_sim_rpi))
                                            if sel["sim_rpi"][1] else None))
 
             ruta = os.path.join(self.ruta_windows,
@@ -4231,6 +4259,13 @@ class ClusterControlApp:
             messagebox.showinfo("Listo", "PDF generado.")
         except Exception as e:
             messagebox.showerror("Error", str(e))
+        finally:
+            for tmp in temps:
+                try:
+                    if os.path.exists(tmp):
+                        os.remove(tmp)
+                except OSError:
+                    pass
 
     def _pdf_seccion(self, pdf, titulo, hilos, tiempos,
                      tabla=False, grafica=None):

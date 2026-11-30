@@ -1,6 +1,6 @@
 % !TeX program = pdflatex
 % !BIB TS-program = bibtex
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
 % ============================================================
 %  Paquetes estándar compatibles con TeXstudio (MiKTeX / TeX Live)
@@ -10,8 +10,9 @@
 \usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
 \decimalpoint
 \usepackage{lmodern}
+\usepackage{microtype}
 \usepackage{geometry}
-\geometry{margin=2.4cm}
+\geometry{top=2.2cm, bottom=2.3cm, left=2.2cm, right=2.2cm, headheight=14pt}
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
@@ -21,39 +22,62 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{xcolor}
-\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[colorlinks=true,linkcolor=accentcolor,citecolor=accentcolor,urlcolor=blue!55!black]{hyperref}
 
 \graphicspath{{figures/}}
+\emergencystretch=2.5em
 
-\lstset{
-  basicstyle=\ttfamily\footnotesize,
-  breaklines=true,
-  frame=single,
-  backgroundcolor=\color{gray!8},
-  keywordstyle=\color{blue!70!black}\bfseries,
-  commentstyle=\color{green!45!black}\itshape
-}
+% Paleta institucional sobria (acorde a SIMEX-RACSO)
+\definecolor{accentcolor}{HTML}{7A1F1F}
+\definecolor{softbg}{HTML}{F7F5F5}
+\definecolor{rulegray}{HTML}{CCCCCC}
 
-% ============================================================
-%  Metadatos del artículo (formato adaptable a RMF-E / EJP)
-% ============================================================
-\title{\textbf{SIMEX-RACSO: Plataforma reproducible en C++17/MPI y Python para la validación cinemática con CMS Open Data y simulación Monte Carlo de eventos dimuónicos}}
+% Encabezados y pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{SIMEX-RACSO: Validación CMS Open Data y Simulación MPI}}
+\fancyhead[R]{\footnotesize\textit{Morales Zúñiga \& García Jaimes}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
 
-\author{
-  Oscar Pablo Morales Zúñiga$^{1,*}$ \quad y \quad Cristóbal Miguel García Jaimes$^{2}$ \\[6pt]
-  \small $^{1}$Facultad de Ciencias Físico Matemáticas, Benemérita Universidad Autónoma de Puebla (BUAP), Puebla, México.\\
-  \small $^{2}$Universidad Hipócrates A.C., Guerrero, México.\\
-  \small $^{*}$Autor de correspondencia: \texttt{oscaripingui@gmail.com}
-}
+% Estilo limpio de títulos de sección
+\titleformat{\section}
+  {\large\bfseries\color{accentcolor}}
+  {\thesection.}{0.5em}{}[\vspace{-4pt}\color{rulegray}\rule{\textwidth}{0.5pt}]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{black!85}}
+  {\thesubsection.}{0.5em}{}
 
-\date{\today}
+\captionsetup{font=small,labelfont={bf,color=accentcolor}}
 
 \begin{document}
 
-\maketitle
+% ============================================================
+%  Bloque de título y autores (diseño limpio sin desbordamiento)
+% ============================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{accentcolor} SIMEX-RACSO: Plataforma reproducible en C++17/MPI y Python\\[3pt]
+  para la validación cinemática con CMS Open Data y simulación\\[3pt]
+  Monte Carlo de eventos dimuónicos\par}
+  \vspace{12pt}
+  {\large Oscar Pablo Morales Zúñiga$^{1,*}$ \quad y \quad Cristóbal Miguel García Jaimes$^{2}$\par}
+  \vspace{6pt}
+  \begin{minipage}{0.92\textwidth}
+    \centering\small\color{black!75}
+    $^{1}$Facultad de Ciencias Físico Matemáticas, Benemérita Universidad Autónoma de Puebla (BUAP), Puebla, México.\\
+    $^{2}$Universidad Hipócrates A.C., Guerrero, México.\\[3pt]
+    $^{*}$Autor de correspondencia: \texttt{oscaripingui@gmail.com} \quad $\cdot$ \quad \today
+  \end{minipage}
+\end{center}
 
+\vspace{4pt}
 \input{sections/00_resumen}
 
 \input{sections/01_introduccion}
@@ -64,7 +88,7 @@
 \input{sections/06_conclusiones}
 
 \section*{Disponibilidad de datos y código}
-El código fuente completo (kernels en C++17/MPI, aplicación de escritorio en Python/Tkinter, scripts de descarga verificada del conjunto de datos CMS Open Data, suite de benchmarks reproducibles y scripts de análisis estadístico) se encuentra disponible bajo licencia MIT en \url{https://github.com/OscarPab/SIMEX-RACSO}. El conjunto de datos experimental utilizado (\textit{MuRun2010B}, $100{,}000$ eventos dimuónicos a $\sqrt{s}=7\text{ TeV}$) es de acceso público en el portal CERN Open Data~\cite{cms_opendata_700}.
+El código fuente completo (kernels en C++17/MPI, aplicación de escritorio en Python/Tkinter, scripts de descarga verificada del conjunto de datos CMS Open Data, suite de benchmarks reproducibles y scripts de análisis estadístico) se encuentra disponible bajo licencia MIT en \url{https://github.com/OscarPab/SIMEX-RACSO}. El conjunto de datos experimental utilizado (\textit{MuRun2010B}, $100{,}000$ eventos dimuónicos a $\sqrt{s}=7\text{ TeV}$) es de acceso público en el portal CERN Open Data~\cite{mccauley_dimuon,cms_doublemu_2011a,cms_primary_2011}.
 
 \section*{Agradecimientos}
 El primer autor agradece especialmente al Dr.~Cristóbal Miguel García Jaimes por su dirección, correcciones técnicas y orientación académica fundamentales a lo largo del desarrollo de este trabajo. Asimismo, los autores agradecen a la Colaboración CMS y al CERN por la liberación pública de datos abiertos bajo licencia CC0, a la Facultad de Ciencias Físico Matemáticas de la BUAP, a la Universidad Virtual del Estado de Guanajuato (UVEG) y a la Sociedad Mexicana de Física por el espacio de discusión en el LXIX Congreso Nacional de Física.

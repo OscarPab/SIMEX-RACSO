@@ -3,12 +3,12 @@
 
 \subsection{Masa invariante dimuónica: fórmula exacta vs. límite ultrarrelativista}
 
-En unidades naturales ($c = 1$), una partícula de masa en reposo $m_0$, energía $E$ y momento lineal $\vec{p} = (p_x, p_y, p_z)$ satisface la relación de dispersión relativista~\cite{landau1975}:
+En el marco de la relatividad especial~\cite{einstein1905} y la formulación covariante en el espacio-tiempo de Minkowski~\cite{minkowski1908,landau1975}, una partícula de masa en reposo $m_0$, energía $E$ y momento lineal $\vec{p} = (p_x, p_y, p_z)$ satisface (en unidades naturales $c = 1$):
 \begin{equation}
   E^2 = |\vec{p}|^2 + m_0^2.
   \label{eq:dispersion}
 \end{equation}
-En detectores cilíndricos como CMS, el momento de cada muón reconstruido se parametriza en términos del momento transverso $p_T$, la pseudorrapidez $\eta = -\ln[\tan(\theta/2)]$ y el ángulo azimutal $\phi$:
+En detectores cilíndricos de colisionadores hadrónicos como CMS~\cite{cms_detector_2008,ellis1996qcd}, el momento de cada muón reconstruido~\cite{cms_muon_2010} se parametriza mediante el momento transverso $p_T$, la pseudorrapidez $\eta = -\ln[\tan(\theta/2)]$ y el ángulo azimutal $\phi$:
 \begin{equation}
   p_x = p_T \cos\phi, \qquad p_y = p_T \sin\phi, \qquad p_z = p_T \sinh\eta, \qquad |\vec{p}| = p_T \cosh\eta.
   \label{eq:coord_cms}
@@ -18,24 +18,24 @@ Para un par de muones con cuadrimomentos $p_1^\mu = (E_1, \vec{p}_1)$ y $p_2^\mu
   m_{\mathrm{exacta}}^2 = (E_1 + E_2)^2 - |\vec{p}_1 + \vec{p}_2|^2, \qquad E_i = \sqrt{p_{T,i}^2 \cosh^2\eta_i + m_\mu^2},
   \label{eq:masa_exacta}
 \end{equation}
-donde $m_\mu = 0.1056583755\text{ GeV}/c^2$ es la masa en reposo del muón~\cite{pdg2024}.
+donde $m_\mu = 0.1056583755\text{ GeV}/c^2$ es la masa en reposo del muón~\cite{pdg_review}.
 
-En muchos textos introductorios y análisis rápidos se adopta el \textbf{límite ultrarrelativista} ($E_i \gg m_\mu \Rightarrow E_i \approx |\vec{p}_i|$), que reduce la Ec.~\eqref{eq:masa_exacta} a la expresión compacta:
+En textos introductorios y análisis rápidos suele adoptarse el \textbf{límite ultrarrelativista} ($E_i \gg m_\mu \Rightarrow E_i \approx |\vec{p}_i|$), que reduce la Ec.~\eqref{eq:masa_exacta} a la expresión compacta:
 \begin{equation}
   m_{\mathrm{ultra}}^2 = 2\,p_{T1}\,p_{T2}\left[\cosh(\Delta\eta) - \cos(\Delta\phi)\right],
   \label{eq:masa_ultra}
 \end{equation}
-con $\Delta\eta = \eta_1 - \eta_2$ y $\Delta\phi = \phi_1 - \phi_2$. Aunque la Ec.~\eqref{eq:masa_ultra} es muy precisa para masas elevadas como el bosón $Z$ ($m_Z \gg 2m_\mu$), introduce un sesgo sistemático negativo $\Delta m = m_{\mathrm{ultra}} - M_{\mathrm{CMS}} < 0$ que crece en la región de bajas masas ($m_{\mu\mu} \lesssim 3\text{ GeV}$). En la Sección~\ref{sec:resultados} cuantificamos explícitamente esta diferencia sobre los $100{,}000$ eventos de CMS.
+con $\Delta\eta = \eta_1 - \eta_2$ y $\Delta\phi = \phi_1 - \phi_2$. Aunque la Ec.~\eqref{eq:masa_ultra} es precisa para masas elevadas como el bosón $Z$ ($m_Z \gg 2m_\mu$), introduce un sesgo sistemático negativo $\Delta m = m_{\mathrm{ultra}} - M_{\mathrm{CMS}} < 0$ que crece en la región de bajas masas ($m_{\mu\mu} \lesssim 3\text{ GeV}$). En la Sección~\ref{sec:resultados} cuantificamos esta diferencia sobre los $100{,}000$ eventos del CMS.
 
 \subsection{Perfiles de resonancias y generador cinemático Monte Carlo}
 
-Las resonancias inestables observadas en el canal $\mu^+\mu^-$ exhiben anchos dominados por dos mecanismos físicos:
+Las resonancias inestables observadas en el canal $\mu^+\mu^-$ exhiben anchos dominados por dos mecanismos físicos~\cite{pdg_review,ellis1996qcd}:
 \begin{itemize}
-  \item Para mesones estrechos como $J/\psi$ ($m = 3.0969\text{ GeV}$, $\Gamma \approx 93\text{ keV}$) y $\Upsilon(1S)$ ($m = 9.4603\text{ GeV}$, $\Gamma \approx 54\text{ keV}$), el ancho natural es despreciable frente a la resolución instrumental del detector ($\sigma_{\mathrm{det}} \sim 0.04\text{--}0.15\text{ GeV}$), por lo que el pico se describe adecuadamente mediante un perfil Gaussiano sobre un fondo suave.
-  \item Para el bosón $Z$ ($m_Z = 91.1876\text{ GeV}$), su ancho natural $\Gamma_Z = 2.4952\text{ GeV}$ es comparable a la resolución instrumental; por tanto, la forma de línea observada corresponde a una \textbf{función de Voigt}, definida como la convolución de un perfil Lorentziano (Breit--Wigner) con una Gaussiana~\cite{pdg2024}.
+  \item En mesones estrechos como $J/\psi$ ($m = 3.0969\text{ GeV}$, $\Gamma \approx 93\text{ keV}$) y $\Upsilon(1S)$ ($m = 9.4603\text{ GeV}$, $\Gamma \approx 54\text{ keV}$), el ancho natural es despreciable frente a la resolución instrumental del detector ($\sigma_{\mathrm{det}} \sim 0.03\text{--}0.15\text{ GeV}$), por lo que el pico se modela adecuadamente con una Gaussiana sobre un fondo suave.
+  \item En el bosón $Z$ ($m_Z = 91.1876\text{ GeV}$), el ancho natural $\Gamma_Z = 2.4952\text{ GeV}$ es comparable a la resolución instrumental; la forma de línea observada corresponde a una \textbf{función de Voigt}, convolución de un perfil Lorentziano (Breit--Wigner) con una Gaussiana~\cite{pdg_review}.
 \end{itemize}
 
-En el módulo generador (\texttt{sim\_core}), se implementa un \textit{toy Monte Carlo} cinemático que muestrea una masa objetivo $m_{\mathrm{ev}}$ (Gaussiana o Voigtiana) junto con variables cinemáticas uniformes $(p_{T1}, p_{T2}, \eta_1, \eta_2, \phi_1)$ e impone la restricción cinemática invirtiendo la Ec.~\eqref{eq:masa_ultra}:
+En el kernel generador (\texttt{sim\_core}), se implementa un \textit{toy Monte Carlo} cinemático con generadores pseudoaleatorios Mersenne Twister de 64 bits~\cite{matsumoto1998mt} que muestrea una masa objetivo $m_{\mathrm{ev}}$ (Gaussiana o Voigtiana) junto con variables $(p_{T1}, p_{T2}, \eta_1, \eta_2, \phi_1)$ uniformes e impone la restricción cinemática invirtiendo la Ec.~\eqref{eq:masa_ultra}:
 \begin{equation}
   \cos(\Delta\phi) = \cosh(\Delta\eta) - \frac{m_{\mathrm{ev}}^2}{2\,p_{T1}\,p_{T2}}.
   \label{eq:cos_dphi}
@@ -44,13 +44,13 @@ Si $|\cos(\Delta\phi)| > 1$, la configuración carece de solución física y se 
 
 \subsection{Leyes de escalabilidad paralela}
 
-Para caracterizar el rendimiento con $p$ procesos MPI medimos dos regímenes complementarios:
+Para caracterizar el rendimiento con $p$ procesos MPI evaluamos dos regímenes complementarios:
 \begin{enumerate}
-  \item \textbf{Strong scaling (carga fija):} El tamaño del problema $N$ permanece constante mientras aumenta $p$. El \textit{speedup} $S(p) = T(1)/T(p)$ y la eficiencia $E(p) = S(p)/p$ se ajustan mediante la Ley de Amdahl~\cite{amdahl1967}:
+  \item \textbf{Strong scaling (carga fija):} El tamaño $N$ permanece constante mientras aumenta $p$. El \textit{speedup} $S(p) = T(1)/T(p)$ y la eficiencia $E(p) = S(p)/p$ se ajustan mediante la Ley de Amdahl~\cite{amdahl1967}:
   \begin{equation}
     S_{\mathrm{Amdahl}}(p) = \frac{1}{(1 - f) + f/p},
     \label{eq:amdahl}
   \end{equation}
-  donde $f \in [0, 1]$ representa la fracción paralelizable del algoritmo y $s = 1 - f$ la fracción secuencial (dominada por I/O y sincronización).
-  \item \textbf{Weak scaling (carga por proceso fija):} El tamaño total escala como $N(p) = p\,N_0$, evaluando la eficiencia paralela débil $E_{\mathrm{weak}}(p) = T(1, N_0) / T(p, pN_0)$ en el marco de la Ley de Gustafson~\cite{gustafson1988}.
+  donde $f \in [0, 1]$ representa la fracción paralelizable y $s = 1 - f$ la fracción secuencial.
+  \item \textbf{Weak scaling (carga por proceso fija):} El tamaño total escala como $N(p) = p\,N_0$, midiendo la eficiencia débil $E_{\mathrm{weak}}(p) = T(1, N_0) / T(p, pN_0)$ en el marco de la Ley de Gustafson~\cite{gustafson1988}.
 \end{enumerate}

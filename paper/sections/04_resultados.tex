@@ -3,13 +3,13 @@
 
 \subsection{Validación cinemática: fórmula exacta vs. aproximación ultrarrelativista}
 
-La Figura~\ref{fig:espectro} muestra el espectro completo de masa invariante dimuónica $m_{\mu\mu} \in [2.0, 120]\text{ GeV}/c^2$ reconstruido por \texttt{colision\_core} sobre los $100{,}000$ eventos de \textit{MuRun2010B}~\cite{cms_opendata_700} (cero eventos descartados gracias a \texttt{MPI\_Scatterv}). Se identifican claramente las resonancias $J/\psi$, $\psi(2S)$, la familia $\Upsilon(1S\text{--}3S)$ y el bosón $Z$.
+La Figura~\ref{fig:espectro} muestra el espectro completo de masa invariante dimuónica en el rango $m_{\mu\mu} \in [2.0, 120]\text{ GeV}/c^2$ reconstruido por \texttt{colision\_core} sobre los $100{,}000$ eventos de \textit{MuRun2010B}~\cite{mccauley_dimuon} (cero eventos descartados gracias a \texttt{MPI\_Scatterv}). Se identifican claramente las resonancias $J/\psi$, $\psi(2S)$, la familia $\Upsilon(1S\text{--}3S)$ y el bosón $Z$.
 
 El panel inferior de la Figura~\ref{fig:espectro} y la Tabla~\ref{tab:cinematica} cuantifican el impacto de retener la masa en reposo del muón ($m_\mu = 0.105658\text{ GeV}/c^2$) frente a la aproximación ultrarrelativista ($m_\mu = 0$). La fórmula exacta elimina el sesgo sistemático negativo ($\langle \Delta m \rangle = +1.27\times 10^{-9}\text{ GeV}$), reduciendo el error absoluto medio (MAE) en un factor de \textbf{289} (de $6.04\times 10^{-3}\text{ GeV}$ a $2.09\times 10^{-5}\text{ GeV}$, limitado únicamente por el redondeo decimal del archivo CSV original). La prueba de dos muestras de Kolmogorov--Smirnov confirma que la distribución exacta es estadísticamente indistinguible de la columna $M$ oficial ($p = 1.000$), mientras que la aproximación $m_\mu = 0$ presenta una discrepancia estadísticamente significativa ($p = 2.44\times 10^{-4}$), concentrada en la región de bajas masas ($m_{\mu\mu} \lesssim 3\text{ GeV}$).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{fig_cms_spectrum_residuals.pdf}
+  \includegraphics[width=0.90\textwidth]{fig_cms_spectrum_residuals.pdf}
   \caption{Arriba: espectro de masa invariante dimuónica en CMS Open Data ($N=100{,}000$ eventos) comparando el recálculo exacto por cuadrimomentos con la columna $M$ del CMS. Abajo: error absoluto medio por intervalo de masa comparando la fórmula exacta ($m_\mu = 0.1057\text{ GeV}$) frente a la aproximación ultrarrelativista ($m_\mu = 0$).}
   \label{fig:espectro}
 \end{figure}
@@ -18,6 +18,7 @@ El panel inferior de la Figura~\ref{fig:espectro} y la Tabla~\ref{tab:cinematica
   \centering
   \caption{Comparación cuantitativa de residuales $\Delta m = m_{\mathrm{calc}} - M_{\mathrm{CMS}}$ sobre $N=100{,}000$ eventos de CMS Open Data.}
   \label{tab:cinematica}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccc}
     \toprule
     \textbf{Formulación} & $\langle \Delta m \rangle$ [GeV] & $\sigma(\Delta m)$ [GeV] & MAE [GeV] & $D_{\mathrm{KS}}$ ($p$-valor) \\
@@ -25,12 +26,12 @@ El panel inferior de la Figura~\ref{fig:espectro} y la Tabla~\ref{tab:cinematica
     Exacta ($m_\mu = 0.1057\text{ GeV}$) & $+1.27\times 10^{-9}$ & $3.22\times 10^{-5}$ & $2.09\times 10^{-5}$ & $5.0\times 10^{-5}$ ($1.000$) \\
     Ultrarrelativista ($m_\mu = 0$)      & $-6.04\times 10^{-3}$ & $6.15\times 10^{-3}$ & $6.04\times 10^{-3}$ & $9.5\times 10^{-3}$ ($2.4\times 10^{-4}$) \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 \subsection{Ajustes estadísticos de resonancias vs. valores PDG}
 
-Para validar la calibración física de los picos reconstruidos, ajustamos las ventanas de $J/\psi$ y $\Upsilon(1S)$ mediante una Gaussiana más fondo lineal, y la ventana del bosón $Z$ mediante un perfil de Voigt más fondo exponencial (Figura~\ref{fig:ajustes} y Tabla~\ref{tab:resonancias}). Las tres masas extraídas concuerdan con los valores del PDG~2024~\cite{pdg2024} dentro del $0.15\%$ ($-0.025\%$ para el bosón $Z$, compatible dentro de $0.12\sigma$ estadístico).
+Para validar la calibración física de los picos reconstruidos, ajustamos las ventanas de $J/\psi$ y $\Upsilon(1S)$ mediante una Gaussiana más fondo lineal, y la ventana del bosón $Z$ mediante un perfil de Voigt más fondo exponencial (Figura~\ref{fig:ajustes} y Tabla~\ref{tab:resonancias}). Las tres masas extraídas concuerdan con los valores del PDG~2024~\cite{pdg_review} dentro del $0.15\%$ ($-0.025\%$ para el bosón $Z$, compatible dentro de $0.12\sigma$ estadístico).
 
 \begin{figure}[H]
   \centering
@@ -41,22 +42,25 @@ Para validar la calibración física de los picos reconstruidos, ajustamos las v
 
 \begin{table}[H]
   \centering
-  \caption{Parámetros extraídos de los ajustes de resonancias en CMS Open Data frente a los valores de referencia del PDG~2024~\cite{pdg2024}.}
+  \caption{Parámetros extraídos de los ajustes de resonancias en CMS Open Data frente a los valores de referencia del PDG~2024~\cite{pdg_review}.}
   \label{tab:resonancias}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccccc}
     \toprule
     \textbf{Resonancia} & $N_{\mathrm{ventana}}$ & $m_{\mathrm{PDG}}$ [GeV] & $m_{\mathrm{fit}} \pm \delta m$ [GeV] & $\sigma_{\mathrm{fit}}$ [GeV] & $\chi^2/\mathrm{ndof}$ & $\Delta_{\mathrm{PDG}}$ [\%] \\
     \midrule
-    $J/\psi$      & $13{,}682$ & $3.0969$  & $3.0927 \pm 0.0005$ & $0.0329 \pm 0.0004$ & $2.33$ & $-0.14$ \\
+    $J/\psi$       & $13{,}682$ & $3.0969$  & $3.0927 \pm 0.0005$ & $0.0329 \pm 0.0004$ & $2.33$ & $-0.14$ \\
     $\Upsilon(1S)$ & $5{,}551$  & $9.4603$  & $9.4459 \pm 0.0049$ & $0.0898 \pm 0.0052$ & $0.81$ & $-0.15$ \\
-    Bosón $Z$     & $413$      & $91.1876$ & $91.16 \pm 0.19$    & $1.80 \pm 0.72$     & $1.36$ & $-0.025$ \\
+    Bosón $Z$      & $413$      & $91.1876$ & $91.16 \pm 0.19$    & $1.80 \pm 0.72$     & $1.36$ & $-0.025$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
-\subsection{Generador cinemático Monte Carlo y reconstrucción 3D}
+\subsection{Generador cinemático Monte Carlo, validación numérica y reconstrucción 3D}
 
-La Figura~\ref{fig:mc_3d} ilustra dos capacidades didácticas clave de SIMEX-RACSO: por un lado, la superposición de la distribución de masa del bosón $Z$ generada en paralelo por \texttt{sim\_core} (perfil Voigtiano con $\Gamma_Z = 2.4952\text{ GeV}$ y $\sigma_{\mathrm{det}}=1.5\text{ GeV}$) frente a los datos experimentales de CMS; por otro, la reconstrucción tridimensional en el espacio de momentos $(p_x, p_y, p_z)$ de un evento real del bosón $Z$ (Evento $\#12{,}696$, $m_{\mu\mu} = 91.60\text{ GeV}$, $p_{T1}=53.9\text{ GeV}/c$, $p_{T2}=39.0\text{ GeV}/c$), mostrando el eje del haz de protones ($\pm\hat{z}$) y ambos muones emergiendo desde el vértice de colisión.
+En la prueba estocástica \texttt{mc\_core} con $N = 5\times 10^7$ muestras uniformes, la estimación paralela de la integral $\int_0^\pi \sin(x)\,dx = 2$ arrojó $I = 2.000048 \pm 0.000137$ (error absoluto de $4.78\times 10^{-5}$, equivalente a $0.35\sigma$), confirmando la correcta independencia de las semillas por rango y la convergencia $O(N^{-1/2})$. Por su parte, el generador cinemático \texttt{sim\_core} produjo $100{,}000$ eventos Voigtianos del bosón $Z$ ($\Gamma_Z = 2.4952\text{ GeV}$, $\sigma_{\mathrm{det}} = 1.5\text{ GeV}$) a partir de $293{,}924$ intentos, logrando una eficiencia de aceptación cinemática del $\mathbf{34.02\%}$.
+
+La Figura~\ref{fig:mc_3d} ilustra la superposición de la distribución Voigtiana simulada frente a los datos experimentales de CMS y la reconstrucción tridimensional en espacio de momentos $(p_x, p_y, p_z)$ del evento real $\#12{,}696$ ($m_{\mu\mu} = 91.60\text{ GeV}$, $p_{T1}=53.9\text{ GeV}/c$, $p_{T2}=39.0\text{ GeV}/c$).
 
 \begin{figure}[H]
   \centering
@@ -77,11 +81,11 @@ La Figura~\ref{fig:mc_3d} ilustra dos capacidades didácticas clave de SIMEX-RAC
 
 \subsection{Escalabilidad paralela (Strong/Weak Scaling) y desglose temporal}
 
-La Figura~\ref{fig:scaling} y la Tabla~\ref{tab:scaling} resumen las mediciones reales ($10$ repeticiones por configuración) en MPICH~4.3.2 sobre $p \in \{1, 2, 3, 4\}$ procesos:
+La Figura~\ref{fig:scaling} y las Tablas~\ref{tab:scaling} y~\ref{tab:weak_scaling} resumen las mediciones reales ($10$ repeticiones por configuración) en MPICH~4.3.2 sobre $p \in \{1, 2, 3, 4\}$ procesos:
 
 \begin{itemize}
-  \item \textbf{Núcleos \textit{compute-bound}:} En \texttt{colision\_core} (50 iteraciones internas sobre los $100{,}000$ eventos), la fase paralela alcanza un \textit{speedup} de $S(4) = 3.20 \pm 0.69\times$ ($80.0\%$ de eficiencia, $f_{\mathrm{Amdahl}} = 0.90$), y $S(4) = 2.90 \pm 0.61\times$ ($f = 0.84$) incluyendo la lectura del caché binario (\textit{end-to-end}). En \texttt{mc\_core} ($N=5\times 10^7$), el ajuste de Amdahl arroja $f = 0.80$ en \textit{strong scaling} y una eficiencia cercana al $100\%$ en \textit{weak scaling}.
-  \item \textbf{Granularidad e I/O secuencial:} En \texttt{sim\_core} ($N=10^5$ eventos), la eficiencia débil en $p=4$ es de $88.5\%$; sin embargo, en \textit{strong scaling} el tiempo de cómputo puro ($68\text{ ms}$ en $p=4$) resulta comparable al costo de recolección \texttt{MPI\_Gatherv} ($47\text{ ms}$) y queda dominado por la escritura de texto CSV ($\approx 1.43\text{ s}$). De forma aún más marcada, en \texttt{anim\_core} el cómputo paralelo se acelera $3.71\times$ (de $18.8\text{ ms}$ a $5.1\text{ ms}$), pero la escritura secuencial de \texttt{animacion\_eventos.csv} en el rango 0 ($1.12\text{ s}$, $>97\%$ del tiempo total) mantiene el \textit{speedup} global en $0.98\times$, ilustrando directamente el límite de la Ley de Amdahl.
+  \item \textbf{Núcleos \textit{compute-bound}:} En \texttt{colision\_core} (50 iteraciones internas sobre los $100{,}000$ eventos), la fase paralela alcanza un \textit{speedup} de $S(4) = 3.20 \pm 0.69\times$ ($80.0\%$ de eficiencia, $f_{\mathrm{Amdahl}} = 0.90$), y $S(4) = 2.90 \pm 0.61\times$ ($f = 0.84$) incluyendo la lectura del caché binario (\textit{end-to-end}). En \texttt{mc\_core} ($N=5\times 10^7$), el ajuste de Amdahl arroja $f = 0.80$ en \textit{strong scaling} y mantiene un tiempo casi constante en \textit{weak scaling} al cuadruplicar la carga hasta $10^8$ muestras (Tabla~\ref{tab:weak_scaling}).
+  \item \textbf{Granularidad e I/O secuencial:} En \texttt{sim\_core} ($N=10^5$ eventos), la eficiencia débil en $p=4$ es de $88.5\%$ al escalar de $50{,}000$ a $200{,}000$ eventos; sin embargo, en \textit{strong scaling} el cómputo puro ($68\text{ ms}$ en $p=4$) resulta comparable al costo de recolección \texttt{MPI\_Gatherv} ($47\text{ ms}$) y queda dominado por la escritura CSV ($\approx 1.43\text{ s}$). De forma aún más marcada, en \texttt{anim\_core} el cómputo paralelo se acelera $3.71\times$ (de $18.8\text{ ms}$ a $5.1\text{ ms}$), pero la escritura secuencial en el rango 0 ($1.12\text{ s}$, $>97\%$ del tiempo total) mantiene el \textit{speedup} global en $0.98\times$, ilustrando directamente el límite de la Ley de Amdahl.
 \end{itemize}
 
 \begin{figure}[H]
@@ -95,6 +99,7 @@ La Figura~\ref{fig:scaling} y la Tabla~\ref{tab:scaling} resumen las mediciones 
   \centering
   \caption{Resultados experimentales de \textit{strong scaling} (media $\pm 1\sigma$ sobre $10$ corridas en Intel i7-1185G7, MPICH~4.3.2).}
   \label{tab:scaling}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccccc}
     \toprule
     \textbf{Kernel} & $p$ & $T_{\mathrm{medio}} \pm \sigma$ [s] & $T_{\mathrm{comp}}$ [s] & $T_{\mathrm{comm}}$ [s] & $T_{\mathrm{I/O}}$ [s] & Speedup $S(p)$ \\
@@ -111,9 +116,37 @@ La Figura~\ref{fig:scaling} y la Tabla~\ref{tab:scaling} resumen las mediciones 
       & 3 & $1.464 \pm 0.364$ & $1.461$ & $0.155$  & --- & $2.00 \pm 0.72\times$ \\
       & 4 & $1.238 \pm 0.414$ & $1.225$ & $0.250$  & --- & $2.36 \pm 1.00\times$ \\
     \midrule
+    \multirow{2}{*}{\texttt{sim\_core} ($10^5$ ev.)}
+      & 1 & $0.109 \pm 0.025$ & $0.105$ & $0.004$ & $1.588$ & $1.00 \pm 0.33\times$ \\
+      & 4 & $0.094 \pm 0.012$ & $0.068$ & $0.047$ & $1.426$ & $1.16 \pm 0.31\times$ \\
+    \midrule
     \multirow{2}{*}{\texttt{anim\_core} (E2E)}
       & 1 & $1.115 \pm 0.084$ & $0.019$ & $0.014$ & $1.082$ & $1.00 \pm 0.11\times$ \\
       & 4 & $1.137 \pm 0.139$ & $0.005$ & $0.018$ & $1.116$ & $0.98 \pm 0.14\times$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Resultados experimentales de \textit{weak scaling} (carga proporcional a $p$, media $\pm 1\sigma$ sobre $10$ corridas).}
+  \label{tab:weak_scaling}
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Kernel} & $p$ & Carga total $N(p)$ & $T_{\mathrm{par}} \pm \sigma$ [s] & $T_{\mathrm{comm}}$ [s] & Eficiencia débil $E_{\mathrm{weak}}$ [\%] \\
+    \midrule
+    \multirow{4}{*}{\texttt{mc\_core}}
+      & 1 & $2.5\times 10^7$ & $1.925 \pm 0.287$ & $<0.001$ & $100.0$ \\
+      & 2 & $5.0\times 10^7$ & $1.841 \pm 0.388$ & $0.227$  & $104.5$ \\
+      & 3 & $7.5\times 10^7$ & $1.410 \pm 0.548$ & $0.051$  & $136.5$ \\
+      & 4 & $1.0\times 10^8$ & $1.866 \pm 0.850$ & $0.223$  & $103.2$ \\
+    \midrule
+    \multirow{4}{*}{\texttt{sim\_core}}
+      & 1 & $50{,}000$  & $0.071 \pm 0.020$ & $0.004$ & $100.0$ \\
+      & 2 & $100{,}000$ & $0.059 \pm 0.015$ & $0.012$ & $120.7$ \\
+      & 3 & $150{,}000$ & $0.060 \pm 0.007$ & $0.015$ & $119.4$ \\
+      & 4 & $200{,}000$ & $0.080 \pm 0.033$ & $0.030$ & $88.5$ \\
+    \bottomrule
+  \end{tabular}}
 \end{table}
